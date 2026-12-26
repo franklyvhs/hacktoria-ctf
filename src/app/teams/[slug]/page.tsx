@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
+
 export default async function TeamPage({ params }: { params: { slug: string } }) {
   const supabase = createClient();
   const { data: team } = await supabase
