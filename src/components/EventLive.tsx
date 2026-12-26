@@ -1,9 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
 type Event = {
   id: string;
@@ -27,7 +25,10 @@ type Solve = {
   created_at: string;
 };
 type SubTeam = { id: string; name: string; team_id: string };
-type Team = { id: string; name: string };
+
+// Results from supabase-js without generated DB types are loosely typed;
+// keep them as records to stay strict-mode friendly.
+type Row = Record<string, any>;
 
 export default function EventLive({
   event,
@@ -39,10 +40,9 @@ export default function EventLive({
   userId: string | null;
 }) {
   const supabase = useMemo(() => createClient(), []);
-  const router = useRouter();
   const [solves, setSolves] = useState<Solve[]>([]);
   const [subTeams, setSubTeams] = useState<SubTeam[]>([]);
-  const [teams, setTeams] = useState<Record<string, Team>>({});
+  const [teamNames, setTeamNames] = useState<Record<string, string>>({});
   const [mySubTeamId, setMySubTeamId] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<Record<string, string>>({});
@@ -51,27 +51,36 @@ export default function EventLive({
   const [newSubTeamName, setNewSubTeamName] = useState("");
 
   const load = useCallback(async () => {
-    const [solvesRes, subsRes, membersRes] = await Promise.all([
-      supabase.from("solves").select("*").in("challenge_id", challenges.map((c) => c.id)),
-      supabase
-        .from("sub_teams")
-        .select("id, name, team_id, team:teams!inner(id, name)")
-        .eq("event_id", event.id),
-      userId
-        ? supabase
-            .from("sub_team_members")
-            .select("sub_team_id, sub_teams!inner(event_id)")
-            .eq("user_id", userId)
-            .eq("sub_teams.event_id", event.id)
-        : Promise.resolve({ data: [] as { sub_team_id: string }[] }),
-    ]);
-    setSolves(solvesRes.data ?? []);
-    const subs = (subsRes.data ?? []) as unknown as (SubTeam & { team: Team })[];
-    setSubTeams(subs.map(({ id, name, team_id }) => ({ id, name, team_id })));
-    const teamMap: Record<string, Team> = {};
-    for (const s of subs) if (s.team) teamMap[s.team_id] = s.team;
-    setTeams(teamMap);
-    if (membersRes.data?.length) setMySubTeamId(membersRes.data[0].sub_team_id);
+    const solvesRes = await supabase
+      .from("solves")
+      .select("*")
+      .in("challenge_id", challenges.map((c) => c.id));
+    setSolves((solvesRes.data as unknown as Solve[]) ?? []);
+
+    const subsRes = await supabase
+      .from("sub_teams")
+      .select("id, name, team_id, team:teams!inner(id, name)")
+      .eq("event_id", event.id);
+    const subs = ((subsRes.data ?? []) as unknown as Row[]);
+    setSubTeams(
+      subs.map((s) => ({ id: s.id, name: s.name, team_id: s.team_id }))
+    );
+    const names: Record<string, string> = {};
+    for (const s of subs) {
+      const team = Array.isArray(s.team) ? s.team[0] : s.team;
+      if (team) names[s.team_id] = team.name;
+    }
+    setTeamNames(names);
+
+    if (userId) {
+      const myRes = await supabase
+        .from("sub_team_members")
+        .select("sub_team_id, sub_teams!inner(event_id)")
+        .eq("user_id", userId)
+        .eq("sub_teams.event_id", event.id);
+      const mine = (myRes.data ?? []) as unknown as Row[];
+      if (mine.length) setMySubTeamId(mine[0].sub_team_id);
+    }
   }, [supabase, challenges, event.id, userId]);
 
   useEffect(() => {
@@ -80,32 +89,31 @@ export default function EventLive({
       .channel(`event-${event.id}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "solves", filter: `challenge_id=in.(${challenges.map((c) => c.id).join(",")})` },
-        (payload: RealtimePostgresChangesPayload<Solve>) => {
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "solves",
+          filter: `challenge_id=in.(${challenges.map((c) => c.id).join(",")})`,
+        },
+        (payload: { new: Row }) => {
           if (payload.new) setSolves((prev) => [...prev, payload.new as Solve]);
         }
       )
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "sub_team_members" },
-        () => load()
-      )
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "sub_team_members" }, () => load())
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [supabase, event.id, challenges, load]);
 
-  const subTeamById = useMemo(
-    () => Object.fromEntries(subTeams.map((s) => [s.id, s])),
-    [subTeams]
+  const subTeamName = useCallback(
+    (id: string) => {
+      const s = subTeams.find((t) => t.id === id);
+      if (!s) return "Unknown";
+      const team = teamNames[s.team_id];
+      return team ? `${team} / ${s.name}` : s.name;
+    },
+    [subTeams, teamNames]
   );
-  const subTeamName = (id: string) => {
-    const s = subTeamById[id];
-    if (!s) return "Unknown";
-    const team = teams[s.team_id];
-    return team ? `${team.name} / ${s.name}` : s.name;
-  };
 
-  // Per sub-team progress
   const totalPoints = challenges.reduce((a, c) => a + c.points, 0);
   const progress = useMemo(() => {
     const map = new Map<string, { points: number; solves: number }>();
@@ -116,33 +124,42 @@ export default function EventLive({
       cur.solves += 1;
       map.set(s.sub_team_id, cur);
     }
-    return [...map.entries()].sort((a, b) => b[1].points - a[1].points);
+    const entries: [string, { points: number; solves: number }][] = [];
+    map.forEach((value, key) => entries.push([key, value]));
+    entries.sort((a, b) => b[1].points - a[1].points);
+    return entries;
   }, [solves, challenges]);
 
   const mySolves = useMemo(
-    () => new Set(solves.filter((s) => s.sub_team_id === mySubTeamId).map((s) => s.challenge_id)),
+    () =>
+      new Set(
+        solves.filter((s) => s.sub_team_id === mySubTeamId).map((s) => s.challenge_id)
+      ),
     [solves, mySubTeamId]
   );
 
   async function submit(challengeId: string) {
     setBusy(challengeId);
-    const res = await fetch("/api/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ challengeId, answer: answers[challengeId] ?? "" }),
-    });
-    const data = await res.json();
-    setBusy(null);
-    if (data.needsSubTeam) { setPickerFor(challengeId); return; }
-    if (data.error) { setFeedback((f) => ({ ...f, [challengeId]: data.error })); return; }
-    setFeedback((f) => ({
-      ...f,
-      [challengeId]:
-        data.result === "CORRECT" ? "Correct! Nice work." :
-        data.result === "ALREADY_SOLVED" ? "Already solved by your sub-team." :
-        "Wrong answer, keep digging.",
-    }));
-    if (data.result === "CORRECT") load();
+    try {
+      const res = await fetch("/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ challengeId, answer: answers[challengeId] ?? "" }),
+      });
+      const data = await res.json();
+      if (data.needsSubTeam) { setPickerFor(challengeId); return; }
+      if (data.error) { setFeedback((f) => ({ ...f, [challengeId]: data.error })); return; }
+      setFeedback((f) => ({
+        ...f,
+        [challengeId]:
+          data.result === "CORRECT" ? "Correct! Nice work." :
+          data.result === "ALREADY_SOLVED" ? "Already solved by your sub-team." :
+          "Wrong answer, keep digging.",
+      }));
+      if (data.result === "CORRECT") load();
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function pickSubTeam(subTeamId: string | null, name?: string) {
@@ -150,18 +167,25 @@ export default function EventLive({
       ? await supabase.rpc("join_sub_team", { p_sub_team: subTeamId })
       : await supabase.rpc("create_sub_team", {
           p_event: event.id,
-          p_team: (await supabase
-            .from("team_members")
-            .select("team_id")
-            .eq("user_id", userId)
-            .limit(1)
-            .then((r) => r.data?.[0]?.team_id))!,
+          p_team: await getMyTeamId(),
           p_name: name || "Alpha",
         });
     if (error) { setFeedback((f) => ({ ...f, [pickerFor!]: error.message })); return; }
+    const forChallenge = pickerFor;
     setPickerFor(null);
     await load();
-    if (pickerFor) submit(pickerFor);
+    if (forChallenge) submit(forChallenge);
+  }
+
+  async function getMyTeamId(): Promise<string> {
+    const res = await supabase
+      .from("team_members")
+      .select("team_id")
+      .eq("user_id", userId)
+      .limit(1);
+    const rows = (res.data ?? []) as unknown as Row[];
+    if (!rows.length) throw new Error("Join a team first");
+    return rows[0].team_id;
   }
 
   const eventOpen = event.status === "live";
@@ -233,7 +257,6 @@ export default function EventLive({
         );
       })}
 
-      {/* Sub-team picker modal */}
       {pickerFor && (
         <div
           onClick={(e) => e.target === e.currentTarget && setPickerFor(null)}
@@ -261,7 +284,6 @@ export default function EventLive({
       {!eventOpen && event.status !== "finalized" && (
         <p className="muted">Event is closed for submissions.</p>
       )}
-      <button className="ghost" onClick={() => router.refresh()}>Refresh</button>
     </>
   );
 }
