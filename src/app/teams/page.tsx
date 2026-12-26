@@ -1,63 +1,7 @@
-"use client";
+import TeamsClient from "@/components/TeamsClient";
 
-import { useCallback, useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+export const dynamic = "force-dynamic";
 
 export default function TeamsPage() {
-  const supabase = createClient();
-  const [name, setName] = useState("");
-  const [code, setCode] = useState("");
-  const [message, setMessage] = useState("");
-  const [teamId, setTeamId] = useState<string | null>(null);
-
-  const loadTeam = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    const { data } = await supabase
-      .from("team_members")
-      .select("team_id, teams(name)")
-      .eq("user_id", user.id)
-      .limit(1);
-    if (data?.[0]) setTeamId(data[0].team_id);
-  }, [supabase]);
-
-  useEffect(() => { loadTeam(); }, [loadTeam]);
-
-  async function registerTeam() {
-    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-    const { data, error } = await supabase.rpc("register_team", { p_name: name, p_slug: slug });
-    if (error) { setMessage(error.message); return; }
-    setTeamId(data as string);
-    setMessage("Team registered. You are the admin. Share your invite code from the team page.");
-  }
-
-  async function joinTeam() {
-    const { error } = await supabase.rpc("join_team", { p_invite_code: code.trim() });
-    if (error) { setMessage(error.message); return; }
-    setMessage("Joined! Head to an event to play.");
-    loadTeam();
-  }
-
-  return (
-    <div className="card" style={{ maxWidth: "30rem", margin: "2rem auto" }}>
-      <h1>Teams</h1>
-      {teamId ? (
-        <p className="success">You are on a team. View it from the team page.</p>
-      ) : (
-        <>
-          <h3>Register a new team</h3>
-          <div style={{ display: "flex", gap: "0.5rem", margin: "0.5rem 0 1rem" }}>
-            <input placeholder="Team name" value={name} onChange={(e) => setName(e.target.value)} />
-            <button onClick={registerTeam}>Register</button>
-          </div>
-          <h3>Join with an invite code</h3>
-          <div style={{ display: "flex", gap: "0.5rem", margin: "0.5rem 0" }}>
-            <input placeholder="Invite code" value={code} onChange={(e) => setCode(e.target.value)} />
-            <button onClick={joinTeam}>Join</button>
-          </div>
-        </>
-      )}
-      {message && <p className="error">{message}</p>}
-    </div>
-  );
+  return <TeamsClient />;
 }
