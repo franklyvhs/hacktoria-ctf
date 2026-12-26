@@ -14,11 +14,12 @@ Runs at **ctf.hacktoria.com**.
 ## Getting started
 
 1. `npm install`
-2. Create a Supabase project, then apply the migration:
-   `supabase/migrations/0001_init.sql` (via the SQL editor or `supabase db push`)
-3. Make yourself super admin in Supabase:
-   `alter database postgres set app.super_admins = 'your-email';`
-   (matched against `profiles.display_name`, which defaults to the email prefix)
+2. Create a Supabase project, then apply the migrations in order:
+   `supabase/migrations/0001_init.sql`, `0002_super_admins_table.sql`
+   (via the SQL editor or `supabase db push`)
+3. Register your account on the site, then make yourself super admin:
+   `insert into public.super_admins (user_id)
+    select id from auth.users where email = 'you@example.com';`
 4. Copy `.env.example` to `.env.local` and fill in the values
 5. `npm run dev`
 
