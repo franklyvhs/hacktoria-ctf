@@ -25,12 +25,17 @@ export default async function TeamPage({ params }: { params: { slug: string } })
       <section className="card">
         <h2>Members</h2>
         <ul>
-          {members?.map((m) => (
-            <li key={String(m.joined_at)}>
-              {(m.profile as { display_name: string }).display_name}
-              {m.role === "admin" && <span className="muted"> (admin)</span>}
-            </li>
-          ))}
+          {members?.map((m) => {
+            const profile = Array.isArray(m.profile)
+              ? m.profile[0]
+              : m.profile;
+            return (
+              <li key={String(m.joined_at)}>
+                {(profile as { display_name: string })?.display_name ?? "Unknown"}
+                {m.role === "admin" && <span className="muted"> (admin)</span>}
+              </li>
+            );
+          })}
         </ul>
       </section>
     </>
