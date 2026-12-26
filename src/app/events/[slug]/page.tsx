@@ -1,0 +1,44 @@
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import EventLive from "@/components/EventLive";
+
+export default async function EventPage({ params }: { params: { slug: string } }) {
+  const supabase = createClient();
+  const { data: event } = await supabase
+    .from("events")
+    .select("*")
+    .eq("slug", params.slug)
+    .neq("status", "draft")
+    .single();
+  if (!event) notFound();
+
+  const { data: challenges } = await supabase
+    .from("challenge_public")
+    .select("id, title, description, points, published")
+    .eq("event_id", event.id)
+    .eq("published", true)
+    .order("created_at");
+
+  const { data: { user } } = await supabase.auth.getUser();
+
+  return (
+    <>
+      <h1>{event.name}</h1>
+      <p className="muted">
+        {new Date(event.starts_at).toLocaleString()} &mdash;{" "}
+        {new Date(event.ends_at).toLocaleString()} &middot; {event.status}
+      </p>
+      {event.briefing && (
+        <section className="card">
+          <h2>Briefing</h2>
+          <p style={{ whiteSpace: "pre-wrap" }}>{event.briefing}</p>
+        </section>
+      )}
+      <EventLive
+        event={event}
+        challenges={challenges ?? []}
+        userId={user?.id ?? null}
+      />
+    </>
+  );
+}

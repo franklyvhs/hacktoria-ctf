@@ -1,0 +1,76 @@
+:root {
+  --bg: #0b0f14;
+  --panel: #131a22;
+  --text: #e8edf2;
+  --muted: #8b98a5;
+  --accent: #35d07f;
+  --accent-dark: #1a9e5a;
+  --danger: #e2604f;
+  --border: #223041;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+}
+
+main { max-width: 60rem; margin: 0 auto; padding: 2rem 1rem; }
+
+.site-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1rem 1.5rem; border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 800; letter-spacing: 0.08em; text-decoration: none; color: var(--text); }
+.brand span { color: var(--accent); }
+nav a { color: var(--muted); text-decoration: none; margin-left: 1.5rem; }
+nav a:hover { color: var(--text); }
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  color: var(--muted); text-align: center; padding: 1.5rem; font-size: 0.85rem;
+  margin-top: 4rem;
+}
+
+h1 { margin-bottom: 0.5rem; }
+a { color: var(--accent); }
+
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem;
+}
+.muted { color: var(--muted); }
+
+.progress-track {
+  background: var(--border); border-radius: 99px; height: 10px;
+  overflow: hidden; margin: 0.35rem 0 0.75rem;
+}
+.progress-fill {
+  background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+  height: 100%; border-radius: 99px; transition: width 0.6s ease;
+}
+
+table.scoreboard { width: 100%; border-collapse: collapse; }
+table.scoreboard th, table.scoreboard td {
+  text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border);
+}
+table.scoreboard th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+.solved-mark { color: var(--accent); font-weight: 700; }
+.first-blood { color: #ffb020; }
+
+input, textarea, select {
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 1rem; width: 100%;
+}
+button {
+  background: var(--accent-dark); color: #06130c; border: none; border-radius: 6px;
+  padding: 0.5rem 1.1rem; font-weight: 700; cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+
+.error { color: var(--danger); margin-top: 0.5rem; }
+.success { color: var(--accent); margin-top: 0.5rem; }

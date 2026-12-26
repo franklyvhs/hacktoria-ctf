@@ -1,0 +1,25 @@
+{
+  "name": "hacktoria-ctf",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hacktoria's OSINT CTF event platform: teams, sub-teams, live scoreboards, submissions, and write-ups. Runs at ctf.hacktoria.com",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.5.2",
+    "@supabase/supabase-js": "^2.47.10",
+    "next": "^14.2.21",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "typescript": "^5.7.2"
+  }
+}
