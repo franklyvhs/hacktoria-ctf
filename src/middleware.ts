@@ -1,12 +1,20 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const response = NextResponse.next({ request });
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
+
+  // If Supabase env vars are missing or malformed (e.g. before first setup),
+  // serve the page instead of crashing the whole site with a 500.
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) {
+    console.warn("middleware: Supabase env vars missing, skipping session refresh");
+    return response;
+  }
+
+  try {
+    const supabase = createServerClient(url, anonKey, {
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -28,10 +36,12 @@ export function middleware(request: NextRequest) {
           }
         },
       },
-    }
-  );
-  // Keep auth session fresh.
-  supabase.auth.getUser();
+    });
+    // Keep auth session fresh.
+    await supabase.auth.getUser();
+  } catch (e) {
+    console.error("middleware: session refresh failed", e);
+  }
   return response;
 }
 
