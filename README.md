@@ -43,8 +43,6 @@ Runs at **ctf.hacktoria.com**.
   bonus points configurable per event in the admin UI.
 - **Team pages** show members, a bio and a team logo, all managed by team
   admins (including rotating the invite code).
-- **Discord**: set `DISCORD_WEBHOOK_URL` to post solve and first-blood
-  notifications to your community channel.
 
 ## Security notes
 
