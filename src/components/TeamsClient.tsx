@@ -9,16 +9,23 @@ export default function TeamsClient() {
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
   const [teamId, setTeamId] = useState<string | null>(null);
+  const [teamSlug, setTeamSlug] = useState<string | null>(null);
 
   const loadTeam = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
     const { data } = await supabase
       .from("team_members")
-      .select("team_id")
+      .select("team_id, team:teams!inner(slug)")
       .eq("user_id", user.id)
       .limit(1);
-    if (data?.[0]) setTeamId(data[0].team_id as string);
+    if (data?.[0]) {
+      setTeamId(data[0].team_id as string);
+      const team = Array.isArray(data[0].team)
+        ? (data[0].team as { slug: string }[])[0]
+        : (data[0].team as { slug: string });
+      setTeamSlug(team?.slug ?? null);
+    }
   }, [supabase]);
 
   useEffect(() => { loadTeam(); }, [loadTeam]);
@@ -42,7 +49,15 @@ export default function TeamsClient() {
     <div className="card" style={{ maxWidth: "30rem", margin: "2rem auto" }}>
       <h1>Teams</h1>
       {teamId ? (
-        <p className="success">You are on a team. View it from the team page.</p>
+        <p className="success">
+          You are on a team.{" "}
+          {teamSlug && (
+            <>
+              View and manage it on the{" "}
+              <a href={`/teams/${teamSlug}`}>team page</a>.
+            </>
+          )}
+        </p>
       ) : (
         <>
           <h3>Register a new team</h3>

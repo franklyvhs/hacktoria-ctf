@@ -4,7 +4,7 @@ import { hashAnswer } from "@/lib/answers";
 
 /**
  * Admin API. Every call verifies the caller is a super admin
- * (app.super_admins setting in Supabase) before touching data.
+ * (public.super_admins table) before touching data.
  */
 async function requireAdmin() {
   const supabase = createClient();
@@ -31,11 +31,27 @@ export async function POST(request: NextRequest) {
         starts_at: body.starts_at,
         ends_at: body.ends_at,
         status: "draft",
+        writeup_bonus_okay: Number(body.writeup_bonus_okay ?? 25),
+        writeup_bonus_decent: Number(body.writeup_bonus_decent ?? 50),
+        writeup_bonus_perfect: Number(body.writeup_bonus_perfect ?? 100),
       })
       .select("id")
       .single();
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     return NextResponse.json({ id: data.id });
+  }
+
+  if (action === "update_event") {
+    const { error } = await supabase
+      .from("events")
+      .update({
+        writeup_bonus_okay: Number(body.writeup_bonus_okay),
+        writeup_bonus_decent: Number(body.writeup_bonus_decent),
+        writeup_bonus_perfect: Number(body.writeup_bonus_perfect),
+      })
+      .eq("id", body.event_id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true });
   }
 
   if (action === "add_challenge") {

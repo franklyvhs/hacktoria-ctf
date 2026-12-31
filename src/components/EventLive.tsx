@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import ScoreHistory from "@/components/ScoreHistory";
 
 type Event = {
   id: string;
@@ -49,6 +50,11 @@ export default function EventLive({
   const [busy, setBusy] = useState<string | null>(null);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   const [newSubTeamName, setNewSubTeamName] = useState("");
+  const [writeups, setWriteups] = useState<Row[]>([]);
+  const [writeupDraft, setWriteupDraft] = useState<Record<string, string>>({});
+  const [writeupFile, setWriteupFile] = useState<Record<string, File | undefined>>({});
+  const [writeupMsg, setWriteupMsg] = useState<Record<string, string>>({});
+  const [writeupBusy, setWriteupBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const solvesRes = await supabase
@@ -71,6 +77,15 @@ export default function EventLive({
       if (team) names[s.team_id] = team.name;
     }
     setTeamNames(names);
+
+    // Write-ups: own (or all, once finalized) for this event.
+    const subIds = subs.map((s) => s.id);
+    if (subIds.length && (event.status === "writeups" || event.status === "finalized")) {
+      const wRes = await supabase.from("write_ups").select("*").in("sub_team_id", subIds);
+      setWriteups((wRes.data ?? []) as unknown as Row[]);
+    } else {
+      setWriteups([]);
+    }
 
     if (userId) {
       const myRes = await supabase
@@ -188,6 +203,61 @@ export default function EventLive({
     return rows[0].team_id;
   }
 
+  // Submit or update a write-up for one challenge (only during the write-ups window).
+  async function submitWriteup(challengeId: string) {
+    if (!mySubTeamId) return;
+    const content = writeupDraft[challengeId] ?? "";
+    const file = writeupFile[challengeId];
+    if (!content.trim() && !file) {
+      setWriteupMsg((m) => ({ ...m, [challengeId]: "Write something or attach a file." }));
+      return;
+    }
+    setWriteupBusy(challengeId);
+    try {
+      let filePath: string | null = null;
+      if (file) {
+        filePath = `${event.id}/${mySubTeamId}/${challengeId}/${file.name.replace(/[^\w.\-() ]+/g, "_")}`;
+        const { error: upErr } = await supabase.storage
+          .from("writeups")
+          .upload(filePath, file, { upsert: true });
+        if (upErr) {
+          setWriteupMsg((m) => ({ ...m, [challengeId]: upErr.message }));
+          return;
+        }
+      }
+      const existing = writeups.find(
+        (w) => w.challenge_id === challengeId && w.sub_team_id === mySubTeamId
+      );
+      const { error } = await supabase.from("write_ups").upsert(
+        {
+          sub_team_id: mySubTeamId,
+          challenge_id: challengeId,
+          content,
+          file_path: filePath ?? (existing?.file_path as string | null) ?? null,
+        },
+        { onConflict: "sub_team_id,challenge_id" }
+      );
+      if (error) {
+        setWriteupMsg((m) => ({ ...m, [challengeId]: error.message }));
+        return;
+      }
+      setWriteupMsg((m) => ({ ...m, [challengeId]: "Write-up saved." }));
+      setWriteupFile((f) => ({ ...f, [challengeId]: undefined }));
+      load();
+    } finally {
+      setWriteupBusy(null);
+    }
+  }
+
+  async function downloadWriteup(w: Row) {
+    if (!w.file_path) return;
+    const { data, error } = await supabase.storage
+      .from("writeups")
+      .createSignedUrl(w.file_path, 3600);
+    if (error || !data) return;
+    window.open(data.signedUrl, "_blank", "noopener");
+  }
+
   const eventOpen = event.status === "live";
 
   return (
@@ -215,6 +285,15 @@ export default function EventLive({
         })}
         {!progress.length && <p className="muted">No solves yet. Be the first.</p>}
       </section>
+
+      <ScoreHistory
+        solves={solves}
+        challenges={challenges}
+        startsAt={event.starts_at}
+        endsAt={event.ends_at}
+        subTeamName={subTeamName}
+        mySubTeamId={mySubTeamId}
+      />
 
       <h2>Challenges</h2>
       {challenges.map((c) => {
@@ -256,6 +335,104 @@ export default function EventLive({
           </section>
         );
       })}
+
+      {event.status === "writeups" && (
+        <>
+          <h2>Write-ups</h2>
+          <p className="muted">
+            Submit a write-up for each challenge your sub-team solved. Bonus points
+            are awarded by Hacktoria staff after review.
+          </p>
+          {mySubTeamId ? (
+            challenges
+              .filter((c) => mySolves.has(c.id))
+              .map((c) => {
+                const existing = writeups.find(
+                  (w) => w.challenge_id === c.id && w.sub_team_id === mySubTeamId
+                );
+                return (
+                  <section key={c.id} className="card">
+                    <h3>
+                      {c.title}{" "}
+                      {existing && (
+                        <span className="solved-mark">&#10003; submitted</span>
+                      )}
+                    </h3>
+                    <textarea
+                      rows={5}
+                      placeholder="How did you solve it? (Markdown welcome)"
+                      value={writeupDraft[c.id] ?? (existing?.content as string) ?? ""}
+                      onChange={(e) =>
+                        setWriteupDraft((d) => ({ ...d, [c.id]: e.target.value }))
+                      }
+                    />
+                    <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem", alignItems: "center" }}>
+                      <input
+                        type="file"
+                        onChange={(e) =>
+                          setWriteupFile((f) => ({ ...f, [c.id]: e.target.files?.[0] }))
+                        }
+                      />
+                      <button
+                        disabled={writeupBusy === c.id}
+                        onClick={() => submitWriteup(c.id)}
+                      >
+                        {existing ? "Update write-up" : "Submit write-up"}
+                      </button>
+                    </div>
+                    {writeupMsg[c.id] && <p className="muted">{writeupMsg[c.id]}</p>}
+                    {existing?.file_path && (
+                      <p className="muted">
+                        Attachment on file: {String(existing.file_path).split("/").pop()}
+                      </p>
+                    )}
+                  </section>
+                );
+              })
+          ) : (
+            <p className="muted">Only sub-teams that played this event can submit write-ups.</p>
+          )}
+        </>
+      )}
+
+      {event.status === "finalized" && writeups.length > 0 && (
+        <>
+          <h2>Write-ups</h2>
+          {writeups.map((w) => {
+            const challenge = challenges.find((c) => c.id === w.challenge_id);
+            return (
+              <section key={w.id} className="card">
+                <h3>
+                  {challenge?.title ?? "Challenge"}{" "}
+                  <span className="muted">
+                    by {subTeamName(String(w.sub_team_id))}
+                  </span>
+                </h3>
+                {w.grade && (
+                  <p>
+                    <span className="solved-mark">
+                      Graded: {String(w.grade)} (+{String(w.bonus_points)} pts)
+                    </span>
+                  </p>
+                )}
+                {w.content && (
+                  <p style={{ whiteSpace: "pre-wrap" }}>{String(w.content)}</p>
+                )}
+                {w.file_path &&
+                  (userId ? (
+                    <button className="ghost" onClick={() => downloadWriteup(w)}>
+                      Download attachment
+                    </button>
+                  ) : (
+                    <p className="muted">
+                      <a href="/login">Log in</a> to download the attachment.
+                    </p>
+                  ))}
+              </section>
+            );
+          })}
+        </>
+      )}
 
       {pickerFor && (
         <div

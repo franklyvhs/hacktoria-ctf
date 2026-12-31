@@ -15,7 +15,7 @@ Runs at **ctf.hacktoria.com**.
 
 1. `npm install`
 2. Create a Supabase project, then apply the migrations in order:
-   `supabase/migrations/0001_init.sql`, `0002_super_admins_table.sql`
+   `supabase/migrations/0001_init.sql` through `0003_writeups_logos.sql`
    (via the SQL editor or `supabase db push`)
 3. Register your account on the site, then make yourself super admin:
    `insert into public.super_admins (user_id)
@@ -33,12 +33,18 @@ Runs at **ctf.hacktoria.com**.
   No switching once an event starts.
 - **Answers** are checked server-side only. The stored value is an HMAC-SHA256
   digest of the normalized answer; the client never sees answers or hashes.
-- **Scoreboard** is live (Supabase Realtime on `solves`), with progress bars on
-  the event page.
+- **Scoreboard** is live (Supabase Realtime on `solves`), with progress bars and a
+  score-history chart on the event page.
 - **Event lifecycle**: draft &rarr; live &rarr; write-ups (1 day) &rarr; finalized.
   Finalized events become permanent archive pages with scoreboard, score
   history and public write-ups.
-- **Write-ups** are graded Okay / Decent / Perfect, each adding bonus points.
+- **Write-ups** are submitted per solved challenge during the write-ups window
+  (text + optional attachment), graded Okay / Decent / Perfect, each adding
+  bonus points configurable per event in the admin UI.
+- **Team pages** show members, a bio and a team logo, all managed by team
+  admins (including rotating the invite code).
+- **Discord**: set `DISCORD_WEBHOOK_URL` to post solve and first-blood
+  notifications to your community channel.
 
 ## Security notes
 

@@ -34,5 +34,60 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 429 });
   }
 
+  if (data === "CORRECT") {
+    // Fire-and-forget Discord notification (no await: never delay the answer check).
+    notifyDiscord(supabase, challenge.event_id, challengeId, user.id).catch(() => {});
+  }
+
   return NextResponse.json({ result: data }); // CORRECT | WRONG | ALREADY_SOLVED
+}
+
+/** Post a solve notification to the configured Discord webhook, if any. */
+async function notifyDiscord(
+  supabase: ReturnType<typeof createClient>,
+  eventId: string,
+  challengeId: string,
+  userId: string
+) {
+  const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
+  if (!webhookUrl) return;
+
+  const [{ data: event }, { data: challenge }, { data: mySub }] = await Promise.all([
+    supabase.from("events").select("name, slug").eq("id", eventId).single(),
+    supabase.from("challenge_public").select("title").eq("id", challengeId).single(),
+    supabase
+      .from("sub_team_members")
+      .select("sub_team_id, sub_teams!inner(name, team:teams(name))")
+      .eq("user_id", userId)
+      .eq("sub_teams.event_id", eventId)
+      .limit(1),
+  ]);
+  if (!event || !challenge) return;
+
+  const subRow = (mySub as unknown as Record<string, any>[] | null)?.[0];
+  const sub = subRow && (Array.isArray(subRow.sub_teams) ? subRow.sub_teams[0] : subRow.sub_teams);
+  const team = sub?.team && (Array.isArray(sub.team) ? sub.team[0] : sub.team);
+  const subTeamLabel = [team?.name, sub?.name].filter(Boolean).join(" / ") || "A sub-team";
+
+  const { data: solveCount } = await supabase
+    .from("solves")
+    .select("id", { count: "exact", head: true })
+    .eq("challenge_id", challengeId);
+
+  const firstBlood = (solveCount ?? 0) <= 1;
+
+  await fetch(webhookUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      embeds: [
+        {
+          title: `${firstBlood ? " First blood!" : " Challenge solved"}`,
+          description: `**${subTeamLabel}** solved **${challenge.title}**`,
+          url: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/events/${event.slug}`,
+          color: firstBlood ? 0xd43d3d : 0x4ade80,
+        },
+      ],
+    }),
+  });
 }
