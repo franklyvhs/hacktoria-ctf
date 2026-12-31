@@ -64,7 +64,7 @@ export default function ScoreHistory({
     const l: { id: string; pts: string }[] = [];
     byTeam.forEach((arr, id) => {
       // Line starts at (start,0), passes through each solve, holds to end.
-      const pts: [number, number][] = [[start, 0], ...arr.map((p) => [p.t, p.pts])];
+      const pts: [number, number][] = [[start, 0], ...arr.map((p): [number, number] => [p.t, p.pts])];
       l.push({
         id,
         pts: pts
