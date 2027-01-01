@@ -47,6 +47,7 @@ export default function EventLive({
   const [subTeams, setSubTeams] = useState<SubTeam[]>([]);
   const [teamNames, setTeamNames] = useState<Record<string, string>>({});
   const [mySubTeamId, setMySubTeamId] = useState<string | null>(null);
+  const [myTeamId, setMyTeamId] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -97,6 +98,13 @@ export default function EventLive({
         .eq("sub_teams.event_id", event.id);
       const mine = (myRes.data ?? []) as unknown as Row[];
       if (mine.length) setMySubTeamId(mine[0].sub_team_id);
+      const teamRes = await supabase
+        .from("team_members")
+        .select("team_id")
+        .eq("user_id", userId)
+        .limit(1);
+      const teamRows = (teamRes.data ?? []) as unknown as Row[];
+      setMyTeamId(teamRows.length ? teamRows[0].team_id : null);
     }
   }, [supabase, challenges, event.id, userId]);
 
@@ -441,12 +449,23 @@ export default function EventLive({
         >
           <div className="card" style={{ width: "26rem" }}>
             <h3>Which sub-team are you playing with?</h3>
-            {subTeams.map((s) => (
-              <button key={s.id} className="ghost" style={{ display: "block", margin: "0.5rem 0", width: "100%" }}
-                onClick={() => pickSubTeam(s.id)}>
-                {subTeamName(s.id)}
-              </button>
-            ))}
+            {myTeamId === null ? (
+              <p className="muted">Join a team first, then pick a sub-team here.</p>
+            ) : (
+              <>
+                {subTeams
+                  .filter((s) => s.team_id === myTeamId)
+                  .map((s) => (
+                    <button key={s.id} className="ghost" style={{ display: "block", margin: "0.5rem 0", width: "100%" }}
+                      onClick={() => pickSubTeam(s.id)}>
+                      {subTeamName(s.id)}
+                    </button>
+                  ))}
+                {!subTeams.some((s) => s.team_id === myTeamId) && (
+                  <p className="muted">No sub-teams from your team yet. Create one below.</p>
+                )}
+              </>
+            )}
             <div style={{ display: "flex", gap: "0.5rem", marginTop: "1rem" }}>
               <input placeholder="New sub-team name" value={newSubTeamName}
                 onChange={(e) => setNewSubTeamName(e.target.value)} />

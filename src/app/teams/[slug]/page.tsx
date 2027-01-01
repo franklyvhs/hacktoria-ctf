@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import TeamManage from "@/components/TeamManage";
 import ChangeName from "@/components/ChangeName";
+import SubTeams from "@/components/SubTeams";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,7 @@ export default async function TeamPage({ params }: { params: { slug: string } })
 
   // Is the viewer an admin of this team?
   const { data: { user } } = await supabase.auth.getUser();
-  let viewerIsAdmin = false;
+  let viewerRole: string | null = null;
   if (user) {
     const { data: me } = await supabase
       .from("team_members")
@@ -66,8 +67,10 @@ export default async function TeamPage({ params }: { params: { slug: string } })
       .eq("team_id", team.id)
       .eq("user_id", user.id)
       .maybeSingle();
-    viewerIsAdmin = (me as Row | null)?.role === "admin";
+    viewerRole = (me as Row | null)?.role ?? null;
   }
+  const viewerIsAdmin = viewerRole === "admin";
+  const viewerIsMember = viewerRole !== null;
 
   const logoUrl = team.logo_path
     ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/team-logos/${team.logo_path}`
@@ -115,6 +118,8 @@ export default async function TeamPage({ params }: { params: { slug: string } })
           ))}
         </ul>
       </section>
+
+      {viewerIsMember && <SubTeams teamId={String(team.id)} />}
 
       {viewerIsAdmin && (
         <TeamManage
