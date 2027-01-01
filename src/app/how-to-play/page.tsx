@@ -10,16 +10,16 @@ export default function HowToPlayPage() {
     <>
       <h1 className="kicker">// How to play</h1>
 
-      <section className="card">
-        <h2>1. Get your clearance</h2>
+      <h2>1. Get your clearance</h2>
+        <section className="card">
         <p>
           Log in with your email &mdash; we send a one-time link, no
           passwords. Your email is your identity as an agent.
         </p>
       </section>
 
-      <section className="card">
-        <h2>2. Join a team</h2>
+      <h2>2. Join a team</h2>
+        <section className="card">
         <p>
           Teams are permanent groups of agents. Register a new team (you
           become its admin: invite code, logo, bio, other admins), or join
@@ -27,8 +27,8 @@ export default function HowToPlayPage() {
         </p>
       </section>
 
-      <section className="card">
-        <h2>3. Pick a sub-team</h2>
+      <h2>3. Pick a sub-team</h2>
+        <section className="card">
         <p>
           Each event is played by a sub-team of up to five members from your
           team. Joining a sub-team is your registration for that event.
@@ -36,8 +36,8 @@ export default function HowToPlayPage() {
         </p>
       </section>
 
-      <section className="card">
-        <h2>4. Solve challenges</h2>
+      <h2>4. Solve challenges</h2>
+        <section className="card">
         <p>
           When an event goes live, its challenges unlock on the event page.
           Read the briefing, follow the story, and submit your answer for
@@ -48,8 +48,8 @@ export default function HowToPlayPage() {
         </p>
       </section>
 
-      <section className="card">
-        <h2>5. Write up your solves</h2>
+      <h2>5. Write up your solves</h2>
+        <section className="card">
         <p>
           After an event ends, the write-up window opens. For each challenge
           you solved, submit a write-up: how you did it, step by step.
@@ -58,8 +58,8 @@ export default function HowToPlayPage() {
         </p>
       </section>
 
-      <section className="card">
-        <h2>6. The permanent record</h2>
+      <h2>6. The permanent record</h2>
+        <section className="card">
         <p>
           When an event is finalized, its full record becomes public: the
           final scoreboard, the score history chart, and the graded

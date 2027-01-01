@@ -82,7 +82,7 @@ export default async function GlobalScoreboard() {
       <h1 className="kicker">// Scoreboard</h1>
 
       {list.length ? (
-        <div className="card" style={{ overflowX: "auto" }}>
+        <div className="card">
           <table className="scoreboard">
             <thead>
               <tr>

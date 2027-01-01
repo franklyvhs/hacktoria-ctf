@@ -81,8 +81,8 @@ export default function TeamManage({ team }: { team: Team }) {
   }
 
   return (
-    <section className="card">
-      <h2>Team admin</h2>
+    <h2>Team admin</h2>
+      <section className="card">
       <p>
         Invite code: <code>{invite}</code>{" "}
         <button className="ghost" onClick={rotateInvite}>Rotate</button>

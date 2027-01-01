@@ -72,8 +72,8 @@ export default function TeamsClient() {
         </div>
       ) : (
         <>
-          <section className="card">
-            <h2>Create a team</h2>
+          <h2>Create a team</h2>
+            <section className="card">
             <p className="muted">
               Starting something new? Register a team and become its admin:
               you get the invite code, logo and bio controls. Give your team
@@ -84,8 +84,8 @@ export default function TeamsClient() {
               <button onClick={registerTeam}>Create team</button>
             </div>
           </section>
-          <section className="card">
-            <h2>Join a team</h2>
+          <h2>Join a team</h2>
+            <section className="card">
             <p className="muted">
               Got an invite code from your team admin? Enter it here and
               you&apos;re in.

@@ -98,8 +98,8 @@ export default async function TeamPage({ params }: { params: { slug: string } })
         </div>
       </section>
 
-      <section className="card">
-        <h2>Members</h2>
+      <h2>Members</h2>
+        <section className="card">
         <ul className="member-list">
           {members.map((m) => (
             <li key={String(m.joined_at)}>

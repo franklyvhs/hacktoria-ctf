@@ -101,8 +101,8 @@ export default function ScoreHistory({
   if (!teams.size) return null;
 
   return (
-    <section className="card">
-      <h2>Score history</h2>
+    <h2>Score history</h2>
+      <section className="card">
       <div className="score-grid">
         <div className="score-y-labels">
           {yTicks.map((t) => (

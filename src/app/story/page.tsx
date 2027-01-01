@@ -10,8 +10,8 @@ export default function StoryPage() {
     <>
       <h1 className="kicker">// Story</h1>
 
-      <section className="card">
-        <h2>SERPENT</h2>
+      <h2>SERPENT</h2>
+        <section className="card">
         <p>
           The most elusive clandestine espionage agency in the world. No
           headquarters you can find on a map, no names on record, no flag on
@@ -29,8 +29,8 @@ export default function StoryPage() {
         </p>
       </section>
 
-      <section className="card">
-        <h2>Special Agent K &mdash; that&apos;s you</h2>
+      <h2>Special Agent K &mdash; that&apos;s you</h2>
+        <section className="card">
         <p>
           You are an elite Open Source Intelligence analyst working for
           SERPENT. Every event on this platform is an operation briefing
@@ -46,8 +46,8 @@ export default function StoryPage() {
         </p>
       </section>
 
-      <section className="card">
-        <h2>The operations</h2>
+      <h2>The operations</h2>
+        <section className="card">
         <p>
           Events are organized operations with a fixed window: when an
           operation goes live, sub-teams of up to five agents compete to solve
