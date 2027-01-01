@@ -6,12 +6,14 @@ export default function Home() {
       <section className="hero">
         <h1>Story Driven OSINT<br />Capture The Flag Events</h1>
         <p className="muted hero-sub">
-          The Hacktoria CTF platform. Squads, live scoreboards and write-ups,
-          wrapped in a fictional layer of espionage overlaid on the real world.
+          Hacktoria organizes monthly capture the flag events, overlaying a
+          fictional world of espionage over the real world around us. Create
+          or join your team and prove yourself on the global OSINT stage.
+          Free to play, forever.
         </p>
         <div className="hero-actions">
           <Link href="/login" className="btn-large">Login</Link>
-          <Link href="/teams" className="btn-ghost-large">Register</Link>
+          <Link href="/login" className="btn-ghost-large">Register</Link>
         </div>
       </section>
     </div>

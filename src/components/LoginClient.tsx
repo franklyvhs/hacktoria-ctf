@@ -29,7 +29,7 @@ export default function LoginClient() {
 
   return (
     <div className="card" style={{ maxWidth: "26rem", margin: "3rem auto" }}>
-      <h1 className="kicker">// Login</h1>
+      <h1 className="kicker">// Login / Register</h1>
       {sent ? (
         <>
           <p className="success">Check your inbox ({email}) and click the link we sent you.</p>
@@ -48,8 +48,13 @@ export default function LoginClient() {
       ) : (
         <>
           <p className="muted">
-            Passwordless: enter your email and we&apos;ll send you a one-time
-            login link. New and returning players use the same form.
+            Request a login link. First time logging in will automatically
+            register your account. Your email is your account, don&apos;t use
+            temporary email services.
+          </p>
+          <p className="muted" style={{ marginTop: "0.75rem" }}>
+            For good operational security (OpSec), use services like Proton
+            Mail to generate a unique alias for each service you register.
           </p>
           <form onSubmit={handle}>
             <input
