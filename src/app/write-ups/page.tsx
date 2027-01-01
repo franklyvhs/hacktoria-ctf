@@ -15,7 +15,7 @@ export const metadata = {
 
 /**
  * Public write-ups library: one write-up per team per finalized event,
- * blog style, with event and author filters. The write-ups themselves
+ * blog style, with event and team filters. The write-ups themselves
  * live on their own pages; RLS only exposes write-ups of finalized
  * events anyway.
  */
@@ -91,9 +91,9 @@ export default async function WriteupsPage({
             </select>
           </label>
           <label className="muted">
-            Author
+            Team
             <select name="author" defaultValue={authorFilter}>
-              <option value="">All authors</option>
+              <option value="">All teams</option>
               {authorOptions.map((a) => (
                 <option key={a} value={a}>
                   {a}
