@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import ScoreHistory from "@/components/ScoreHistory";
 import Markdown from "@/components/Markdown";
@@ -454,32 +455,17 @@ export default function EventLive({
             .map((w) => {
             return (
               <section key={w.id} className="card">
-                <h3>
-                  {subTeamName(String(w.sub_team_id))}{" "}
-                  <span className="muted small">
-                    ({teamNames[String(w.team_id)] ?? "Team"})
-                  </span>
+                <h3 style={{ marginBottom: "0.35rem" }}>
+                  {subTeamName(String(w.sub_team_id))}
                 </h3>
-                {w.grade && (
-                  <p>
-                    <span className={w.grade === "denied" ? "muted" : "solved-mark"}>
-                      {w.grade === "denied"
-                        ? "Denied: no bonus"
-                        : `Graded: ${String(w.grade)} (+${String(w.bonus_points)} pts)`}
-                    </span>
-                  </p>
-                )}
-                {w.content && <Markdown text={String(w.content)} />}
-                {w.file_path &&
-                  (userId ? (
-                    <button className="ghost" onClick={() => downloadWriteup(w)}>
-                      Download attachment
-                    </button>
-                  ) : (
-                    <p className="muted">
-                      <a href="/login">Log in</a> to download the attachment.
-                    </p>
-                  ))}
+                <p className="muted event-meta">
+                  {w.grade
+                    ? `Graded: ${String(w.grade)} (+${String(w.bonus_points)} pts)`
+                    : "Ungraded"}
+                </p>
+                <p style={{ marginBottom: 0 }}>
+                  <Link href={`/write-ups/${w.id}`}>Read the write-up &rarr;</Link>
+                </p>
               </section>
             );
           })}
