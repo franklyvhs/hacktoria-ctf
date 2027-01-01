@@ -39,7 +39,7 @@ export default async function EventPage({ params }: { params: { slug: string } }
         {formatRange(event.starts_at, event.ends_at)} &middot; <EventStatus status={event.status} />
       </p>
       <EventFlow status={event.status} />
-      {event.briefing && (
+      {event.briefing && event.status !== "draft" && (
         <>
           <h2>Briefing</h2>
           <section className="card">
