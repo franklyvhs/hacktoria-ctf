@@ -228,6 +228,45 @@ h2 { margin-bottom: 0.6rem; }
   box-shadow: 0 0 18px rgba(0, 255, 255, 0.15);
 }
 
+/* ---------- team profile + directory ---------- */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+.team-card {
+  display: flex; gap: 0.75rem; align-items: center;
+  text-decoration: none; color: var(--text);
+}
+.team-card:hover { border-color: var(--brand); color: var(--text); }
+.team-card-meta { display: block; font-size: 0.85rem; }
+.team-logo { height: 2.5rem; width: auto; flex-shrink: 0; }
+.team-avatar, .team-avatar-lg {
+  background: var(--brand); color: #ffffff;
+  font-family: var(--font-heading), "Chakra Petch", sans-serif;
+  font-weight: 700; display: inline-flex; align-items: center;
+  justify-content: center; flex-shrink: 0; border-radius: 0;
+}
+.team-avatar { width: 2.5rem; height: 2.5rem; font-size: 0.9rem; }
+.team-avatar-lg { width: 4.5rem; height: 4.5rem; font-size: 1.4rem; }
+.team-header { display: flex; gap: 1rem; align-items: center; }
+.team-logo-lg { height: 4.5rem; width: auto; flex-shrink: 0; }
+.team-name { font-size: 1.6rem; margin-bottom: 0.25rem; }
+.member-list { list-style: none; }
+.member-list li {
+  padding: 0.45rem 0; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+}
+.member-list li:last-child { border-bottom: none; }
+.badge {
+  font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--accent); border: 1px solid var(--accent);
+  padding: 0.1rem 0.4rem;
+}
+.name-edit { font-size: 0.75rem; padding: 0.15rem 0.5rem; }
+.name-edit-row { display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.name-edit-row input { width: 11rem; }
+
 /* ---------- tables ---------- */
 table.scoreboard { width: 100%; border-collapse: collapse; }
 table.scoreboard th, table.scoreboard td {

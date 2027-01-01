@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import TeamManage from "@/components/TeamManage";
+import ChangeName from "@/components/ChangeName";
 
 export const dynamic = "force-dynamic";
 
@@ -70,27 +71,44 @@ export default async function TeamPage({ params }: { params: { slug: string } })
   const logoUrl = team.logo_path
     ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/team-logos/${team.logo_path}`
     : null;
+  const initials = String(team.name).slice(0, 2).toUpperCase();
 
   return (
     <>
-      <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-        {logoUrl && (
-          <img src={logoUrl} alt={`${team.name} logo`} style={{ height: "3rem" }} />
+      <h1 className="kicker">// {team.name}</h1>
+
+      <section className="card team-header">
+        {logoUrl ? (
+          <img src={logoUrl} alt={`${team.name} logo`} className="team-logo-lg" />
+        ) : (
+          <span className="team-avatar-lg">{initials}</span>
         )}
-        <h1 className="kicker">// {team.name}</h1>
-      </div>
-      {team.bio && <p style={{ whiteSpace: "pre-wrap" }}>{team.bio}</p>}
+        <div>
+          <h2 className="team-name">{team.name}</h2>
+          {team.bio ? (
+            <p className="muted">{team.bio}</p>
+          ) : (
+            <p className="muted">No bio yet.</p>
+          )}
+        </div>
+      </section>
+
       <section className="card">
         <h2>Members</h2>
-        <ul>
+        <ul className="member-list">
           {members.map((m) => (
             <li key={String(m.joined_at)}>
-              {namesById.get(m.user_id) ?? "Unknown"}
-              {m.role === "admin" && <span className="muted"> (admin)</span>}
+              {user && m.user_id === user.id ? (
+                <ChangeName current={namesById.get(m.user_id) ?? "Unknown"} />
+              ) : (
+                namesById.get(m.user_id) ?? "Unknown"
+              )}
+              {m.role === "admin" && <span className="badge">admin</span>}
             </li>
           ))}
         </ul>
       </section>
+
       {viewerIsAdmin && (
         <TeamManage
           team={{

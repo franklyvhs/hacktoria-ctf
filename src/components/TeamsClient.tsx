@@ -55,12 +55,6 @@ export default function TeamsClient() {
 
   return (
     <>
-      <h1 className="kicker">// Teams</h1>
-      <p className="muted">
-        Teams are permanent groups of agents. For each event, up to five
-        team members form a sub-team to play. Create a team, or join one
-        with an invite code.
-      </p>
       {checkedAuth && !userId ? (
         <div className="card">
           <p className="muted">
