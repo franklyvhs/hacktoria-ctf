@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Chakra_Petch, JetBrains_Mono } from "next/font/google";
 import NavAuth from "@/components/NavAuth";
+import Analytics from "@/components/Analytics";
 import "./globals.css";
 
 const chakraPetch = Chakra_Petch({
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         <main className="wrap">{children}</main>
+        <Analytics />
       </body>
     </html>
   );
