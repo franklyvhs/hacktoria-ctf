@@ -18,16 +18,20 @@ export default async function TeamPage({ params }: { params: { slug: string } })
     .maybeSingle();
   if (teamRes.error) {
     return (
-      <div className="card">
+      <>
         <h1 className="kicker">// Team</h1>
-        <p className="error">
-          Database query failed: {teamRes.error.message}
-        </p>
-        <p className="muted">
-          If this mentions row-level security or permissions, the RLS
-          policies from migration 0001 are not applied to the database.
-        </p>
-      </div>
+        <div className="card">
+          <p className="error">
+            Database query failed: {teamRes.error.message}
+          </p>
+          <p className="muted">
+            If this mentions permissions (e.g. "permission denied for table
+            teams"), the anon/authenticated database roles are missing their
+            table grants; run the GRANT statements from the setup notes in
+            the Supabase SQL editor.
+          </p>
+        </div>
+      </>
     );
   }
   const team = teamRes.data as Row | null;
