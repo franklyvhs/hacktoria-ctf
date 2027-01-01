@@ -9,7 +9,7 @@ export default async function EventsArchive() {
   const supabase = createClient();
   const { data: events } = await supabase
     .from("events")
-    .select("slug, name, starts_at, ends_at, status")
+    .select("slug, name, starts_at, ends_at, status, image_path")
     .order("starts_at", { ascending: false });
 
   return (
@@ -22,6 +22,13 @@ export default async function EventsArchive() {
       <div className="events-list">
         {events?.map((e) => (
           <div key={e.slug} className="card">
+            {e.image_path && (
+              <img
+                className="event-image"
+                src={supabase.storage.from("event-images").getPublicUrl(e.image_path).data.publicUrl}
+                alt={e.name}
+              />
+            )}
             <h2>
               <Link href={`/events/${e.slug}`}>{e.name}</Link>
             </h2>
