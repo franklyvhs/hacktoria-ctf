@@ -162,12 +162,10 @@ export default function AdminClient() {
   }
 
   function editChallenge(c: Challenge) {
-    setEditedChallenges((prev) =>
-      prev[c.id] ?? {
-        ...prev,
-        [c.id]: { title: c.title, description: c.description, points: c.points, answer: "" },
-      }
-    );
+    setEditedChallenges((prev) => ({
+      ...prev,
+      [c.id]: prev[c.id] ?? { title: c.title, description: c.description, points: c.points, answer: "" },
+    }));
   }
 
   function setChallengeEdit(id: string, patch: Partial<{ title: string; description: string; points: number; answer: string }>) {
