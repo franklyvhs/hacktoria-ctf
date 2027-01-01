@@ -378,6 +378,11 @@ export default function EventLive({
             <p className="muted">Join a team to submit a write-up.</p>
           ) : !mySubTeamId ? (
             <p className="muted">Join a squad to submit your squad's write-up.</p>
+          ) : mySolves.size < challenges.length ? (
+            <p className="muted">
+              Write-up unlocks when your squad solves every challenge (
+              {mySolves.size}/{challenges.length}).
+            </p>
           ) : myWriteup ? (
             <section className="card">
               <h3>
