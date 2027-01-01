@@ -188,6 +188,15 @@ h1.kicker + h2 { margin-top: 1.1rem; }
   animation: glow-drift 18s ease-in-out infinite alternate;
 }
 /* faint ops grid + CRT scanlines, slowly sweeping */
+.hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(128, 79, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(128, 79, 255, 0.08) 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 4px);
+  background-size: 80px 80px, 80px 80px, auto;
+  animation: scan-sweep 40s linear infinite;
+}
 
 .hero > * { position: relative; z-index: 1; }
 .hero h1 { font-size: clamp(2.6rem, 6.5vw, 4.4rem); line-height: 1.15; }
@@ -543,79 +552,3 @@ main img { max-width: 100%; height: auto; }
   display: inline-flex; align-items: center; gap: 0.5em;
 }
 .cta-discord svg { height: 1.1em; width: auto; display: block; }
-/* Hero: ops tracking map background (dot-matrix land, attack arcs, flight lanes) */
-.hero-map {
-  position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  opacity: 0.9;
-  /* fade the map into the hero so it reads as a background, not a pasted graphic */
-  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 45%, transparent 80%);
-  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 45%, transparent 80%);
-}
-.hero-map svg { width: 100%; height: 100%; display: block; }
-.map-grid { stroke: rgba(128, 79, 255, 0.14); stroke-width: 0.5; }
-.map-land {
-  fill: none; stroke: rgba(151, 118, 255, 0.95);
-  stroke-width: 0.72; stroke-linecap: round;
-}
-.map-lane {
-  fill: none; stroke: rgba(0, 255, 255, 0.5); stroke-width: 1.2;
-  stroke-dasharray: 2 6; animation: lane-flow 5s linear infinite;
-}
-@keyframes lane-flow { to { stroke-dashoffset: -16; } }
-.map-plane path { fill: #00ffff; }
-.map-city { fill: #00ffff; animation: city-pulse 4.5s ease-in-out infinite; }
-.map-city-halo { fill: none; stroke: rgba(0, 255, 255, 0.6); animation: city-halo 4.5s ease-in-out infinite; }
-@keyframes city-pulse {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
-}
-@keyframes city-halo {
-  0%, 100% { opacity: 0; stroke-width: 1; }
-  50% { opacity: 0.8; stroke-width: 2.5; }
-}
-/* attack arcs: faint route underneath, comet + arrowhead travel
-   from source to target (dashoffset eases forward along the path),
-   ping fires on arrival at 55% of the cycle */
-.map-arc-base {
-  fill: none; stroke: rgba(128, 79, 255, 0.22); stroke-width: 1;
-}
-.map-arc {
-  fill: none; stroke: #804fff; stroke-width: 1.6; stroke-linecap: round;
-  stroke-dasharray: 14 400; animation: arc-fire 10s linear infinite;
-  filter: drop-shadow(0 0 2px rgba(128, 79, 255, 0.9));
-}
-@keyframes arc-fire {
-  0% { stroke-dashoffset: 114; opacity: 0; }
-  8% { opacity: 1; }
-  55% { stroke-dashoffset: -86; opacity: 1; }
-  62% { stroke-dashoffset: -86; opacity: 0; }
-  100% { stroke-dashoffset: -86; opacity: 0; }
-}
-.map-arrow {
-  fill: #ff00ff;
-  filter: drop-shadow(0 0 2px rgba(255, 0, 255, 0.7));
-  animation: arrow-fly 10s linear infinite;
-}
-@keyframes arrow-fly {
-  0% { opacity: 0; }
-  8% { opacity: 1; }
-  55% { opacity: 1; }
-  62%, 100% { opacity: 0; }
-}
-.map-ping {
-  fill: none; stroke: #ff00ff; stroke-width: 1.5;
-  transform-box: fill-box; transform-origin: center;
-  animation: ping-hit 10s linear infinite;
-  filter: drop-shadow(0 0 3px rgba(255, 0, 255, 0.7));
-}
-@keyframes ping-hit {
-  0%, 54% { transform: scale(0); opacity: 0; }
-  58% { transform: scale(0.4); opacity: 0.9; }
-  95%, 100% { transform: scale(2.6); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .map-lane, .map-city, .map-city-halo, .map-arc, .map-ping, .map-arrow { animation: none; }
-  .map-lane { stroke-dasharray: none; }
-  .map-arc { stroke-dasharray: none; opacity: 0.5; }
-  .map-ping, .map-arrow { display: none; }
-}
