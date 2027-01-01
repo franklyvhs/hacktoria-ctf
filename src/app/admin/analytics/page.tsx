@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import EventStatus from "@/components/EventStatus";
 import { formatDay } from "@/lib/format";
@@ -11,6 +12,26 @@ export const metadata = {
 // Results from supabase-js without generated DB types are loosely typed;
 // keep them as records to stay strict-mode friendly.
 type Row = Record<string, any>;
+
+const PERIODS: [string, string][] = [
+  ["7", "7 days"],
+  ["30", "30 days"],
+  ["90", "90 days"],
+  ["ytd", "Year to date"],
+];
+
+function periodDays(period: string): number {
+  if (period === "ytd") {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 1);
+    return Math.max(1, Math.round((now.getTime() - start.getTime()) / 86400000) + 1);
+  }
+  return Number(period) || 30;
+}
+
+function periodLabel(period: string): string {
+  return period === "ytd" ? "Year to date" : "Last " + period + " days";
+}
 
 function topCount(rows: Row[], key: string, limit: number): [string, number][] {
   const counts = new Map<string, number>();
@@ -47,16 +68,31 @@ function countryName(code: string): string {
   }
 }
 
-export default async function AdminAnalyticsPage() {
+const dayKey = (d: Date) =>
+  d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+
+export default async function AdminAnalyticsPage({
+  searchParams,
+}: {
+  searchParams: { period?: string };
+}) {
+  const period = PERIODS.some(([p]) => p === searchParams.period)
+    ? (searchParams.period as string)
+    : "30";
+  const days = periodDays(period);
+
   const supabase = createClient();
-  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const today = new Date();
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const since = new Date(startOfToday.getTime() - (days - 1) * 86400000);
+  const sinceIso = since.toISOString();
 
   const [viewsRes, totalRes, eventsRes, challengesRes, subsRes, solvesRes] =
     await Promise.all([
       supabase
         .from("page_views")
         .select("session_id, path, country, referrer, device, duration_seconds, started_at")
-        .gte("started_at", since),
+        .gte("started_at", sinceIso),
       supabase.from("page_views").select("id", { count: "exact", head: true }),
       supabase
         .from("events")
@@ -73,6 +109,25 @@ export default async function AdminAnalyticsPage() {
   const challenges = (challengesRes.data ?? []) as unknown as Row[];
   const submissions = (subsRes.data ?? []) as unknown as Row[];
   const solves = (solvesRes.data ?? []) as unknown as Row[];
+
+  // ---- per-day buckets for the graph ----
+  const byDay = new Map<string, { sessions: Set<string>; views: number }>();
+  for (let i = 0; i < days; i++) {
+    const d = new Date(since.getTime() + i * 86400000);
+    byDay.set(dayKey(d), { sessions: new Set(), views: 0 });
+  }
+  for (const v of views) {
+    const key = String(v.started_at).slice(0, 10);
+    const bucket = byDay.get(key);
+    if (!bucket) continue;
+    bucket.views += 1;
+    bucket.sessions.add(v.session_id as string);
+  }
+  const series = [...byDay.entries()].map(([day, b]) => ({
+    day,
+    visitors: b.sessions.size,
+    views: b.views,
+  }));
 
   // ---- visit model: a visit is one session on one day ----
   const visits = new Map<string, { views: number; duration: number; hasDuration: boolean }>();
@@ -121,6 +176,23 @@ export default async function AdminAnalyticsPage() {
   for (const v of views)
     viewsByPath.set(v.path, (viewsByPath.get(v.path) ?? 0) + 1);
 
+  // ---- graph geometry ----
+  const W = 720;
+  const H = 200;
+  const PAD = 10;
+  const maxVisitors = Math.max(1, ...series.map((s) => s.visitors));
+  const stepX = series.length > 1 ? (W - 2 * PAD) / (series.length - 1) : 0;
+  const points = series.map((s, i) => {
+    const x = PAD + i * stepX;
+    const y = H - PAD - (s.visitors / maxVisitors) * (H - 2 * PAD - 12);
+    return [x, y] as [number, number];
+  });
+  const linePoints = points.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1)).join(" ");
+  const areaPoints =
+    PAD + "," + (H - PAD) + " " + linePoints + " " + (PAD + (series.length - 1) * stepX).toFixed(1) + "," + (H - PAD);
+  const labelFor = (day: string) => day.slice(8) + "." + day.slice(5, 7);
+  const labelIdx = [0, Math.floor((series.length - 1) / 2), series.length - 1];
+
   const stat = (label: string, value: string) => (
     <section className="card" style={{ flex: "1 1 9rem" }}>
       <p className="muted" style={{ marginBottom: "0.25rem" }}>{label}</p>
@@ -128,24 +200,20 @@ export default async function AdminAnalyticsPage() {
     </section>
   );
 
-  const panel = (title: string, rows: [string, number][] | null, emptyText: string,
-    render?: (label: string, n: number) => [string, number]) => (
+  const panel = (title: string, rows: [string, number][], emptyText: string) => (
     <section className="card" style={{ flex: "1 1 14rem" }}>
       <h3 style={{ marginTop: 0 }}>{title}</h3>
       <table className="scoreboard">
         <tbody>
-          {rows && rows.length ? (
-            rows.map(([k, n]) => {
-              const [label, count] = render ? render(k, n) : [k, n];
-              return (
-                <tr key={k}>
-                  <td>{label}</td>
-                  <td>{count}</td>
-                </tr>
-              );
-            })
+          {rows.length ? (
+            rows.map(([k, n]) => (
+              <tr key={k}>
+                <td>{k}</td>
+                <td>{n}</td>
+              </tr>
+            ))
           ) : (
-            <tr><td className="muted">{rows === null ? "" : emptyText}</td><td></td></tr>
+            <tr><td className="muted">{emptyText}</td><td></td></tr>
           )}
         </tbody>
       </table>
@@ -156,16 +224,45 @@ export default async function AdminAnalyticsPage() {
     <>
       <h2>Analytics</h2>
 
-      <h3>Last 30 days</h3>
+      <div className="period-select">
+        {PERIODS.map(([p, label]) => (
+          <Link
+            key={p}
+            href={"/admin/analytics?period=" + p}
+            className={p === period ? "on" : ""}
+          >
+            {label}
+          </Link>
+        ))}
+      </div>
+
       {views.length === 0 ? (
         <section className="card">
           <p className="muted">
-            No page views recorded yet. The beacon runs on every public
-            page; staff traffic is excluded automatically.
+            No page views recorded in this period. The beacon runs on every
+            public page; staff traffic is excluded automatically.
           </p>
         </section>
       ) : (
         <>
+          <h3>Visitors per day · {periodLabel(period)}</h3>
+          <svg className="analytics-graph" viewBox={"0 0 " + W + " " + H} role="img" aria-label="Unique visitors per day">
+            <polygon points={areaPoints} />
+            <polyline points={linePoints} />
+            {points.map(([x, y], i) => (
+              <circle key={i} cx={x} cy={y} r={series[i].visitors > 0 ? 3 : 0}>
+                <title>
+                  {labelFor(series[i].day)}: {series[i].visitors} visitors, {series[i].views} page views
+                </title>
+              </circle>
+            ))}
+          </svg>
+          <p className="muted" style={{ display: "flex", justifyContent: "space-between", margin: "0.25rem 0 1.25rem" }}>
+            <span>{series.length ? labelFor(series[0].day) : ""}</span>
+            <span>peak {maxVisitors} visitors/day</span>
+            <span>{series.length ? labelFor(series[series.length - 1].day) : ""}</span>
+          </p>
+
           <div className="form-row">
             {stat("Unique visitors", String(uniqueVisitors))}
             {stat("Visits", String(visitCount))}
@@ -182,9 +279,7 @@ export default async function AdminAnalyticsPage() {
           <div className="form-row">
             {panel(
               "Top sources",
-              referrers.length
-                ? referrers.map(([r, n]): [string, number] => [r, n])
-                : [["Direct / none", views.length] as [string, number]],
+              referrers.length ? referrers : [["Direct / none", views.length] as [string, number]],
               "Direct visits only so far"
             )}
             {panel("Top pages", pages, "No pages yet")}
@@ -211,9 +306,9 @@ export default async function AdminAnalyticsPage() {
 
       <h3>Events</h3>
       <p className="muted">
-        Event page views cover the last 30 days. Attempts and solves are all
-        time. A low solve rate with many wrong attempts usually means the
-        challenge description needs work.
+        Event page views cover the selected period. Attempts and solves are
+        all time. A low solve rate with many wrong attempts usually means the
+        challenge description needs work. Click an event to expand.
       </p>
       {events.map((e) => {
         const evChallenges = challenges.filter((c) => c.event_id === e.id);
@@ -227,14 +322,14 @@ export default async function AdminAnalyticsPage() {
         );
         const evViews = viewsByPath.get("/events/" + e.slug) ?? 0;
         return (
-          <section className="card" key={e.id} style={{ marginBottom: "1.25rem" }}>
-            <h3 style={{ marginTop: 0 }}>
-              {e.name} <EventStatus status={e.status} />
-            </h3>
-            <p className="muted">
-              {formatDay(e.starts_at)} &middot; {evViews} event page views
-              (30 days) &middot; {evAttempts} attempts &middot; {evSolves} solves
-            </p>
+          <details className="card event-stats" key={e.id} style={{ marginBottom: "0.75rem" }}>
+            <summary>
+              <strong>{e.name}</strong> <EventStatus status={e.status} />
+              <span className="muted">
+                {" "}&middot; {formatDay(e.starts_at)} &middot; {evViews} views
+                &middot; {evAttempts} attempts &middot; {evSolves} solves
+              </span>
+            </summary>
             {evChallenges.length > 0 ? (
               <table className="scoreboard">
                 <thead>
@@ -269,7 +364,7 @@ export default async function AdminAnalyticsPage() {
             ) : (
               <p className="muted">No challenges yet.</p>
             )}
-          </section>
+          </details>
         );
       })}
     </>

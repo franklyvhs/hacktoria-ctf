@@ -575,3 +575,18 @@ main img { max-width: 100%; height: auto; }
 .event-image-row { align-items: center; }
 .event-image-edit { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
 .event-image-edit img { max-width: 10rem; display: block; border: 1px solid var(--border); }
+
+/* Analytics: period selector + visitors graph */
+.period-select { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 1.25rem; }
+.period-select a {
+  border: 1px solid var(--border); padding: 0.2rem 0.7rem;
+  font-size: 0.85rem; color: var(--muted);
+}
+.period-select a.on { border-color: var(--accent); color: var(--accent); }
+.analytics-graph { width: 100%; height: auto; border: 1px solid var(--border); background: var(--panel); }
+.analytics-graph polyline { fill: none; stroke: var(--accent); stroke-width: 2; }
+.analytics-graph polygon { fill: rgba(0, 255, 255, 0.08); }
+.analytics-graph circle { fill: var(--accent); }
+/* Collapsible event statistics */
+details.event-stats > summary { cursor: pointer; }
+details.event-stats[open] > summary { margin-bottom: 0.75rem; }
