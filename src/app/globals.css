@@ -652,3 +652,11 @@ details.event-stats[open] > summary { margin-bottom: 0.75rem; }
     text-align: center;
   }
 }
+
+/* ---------- social icons in nav ---------- */
+.nav-social { display: inline-flex; align-items: center; color: var(--muted); }
+.nav-social:hover { color: var(--accent-hover); }
+.nav-social svg { height: 1.05rem; width: auto; display: block; }
+@media (max-width: 720px) {
+  nav.site-nav > a.nav-social { border-bottom: none; padding: 0.6rem 0; }
+}
