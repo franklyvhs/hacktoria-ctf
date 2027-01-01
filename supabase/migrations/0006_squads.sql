@@ -21,6 +21,21 @@ drop policy if exists "adjustments visible" on public.score_adjustments;
 
 -- ---------- 2. merge per-event duplicates (same team + name) ----------
 -- Squads used to be per event, so the same team + name could exist twice.
+-- First drop memberships that would collide after remapping: a player
+-- who was in "Alpha" of event 1 and "Alpha" of event 2 would otherwise end
+-- up with two rows on the same surviving squad (duplicate primary key).
+delete from public.sub_team_members m
+using (
+  select s.id as dup_id,
+         (select min(s2.id::text)::uuid from public.sub_teams s2
+          where s2.team_id = s.team_id and s2.name = s.name) as keep_id
+  from public.sub_teams s
+) k
+join public.sub_team_members m2 on m2.sub_team_id = k.keep_id
+where m.sub_team_id = k.dup_id
+  and k.dup_id <> k.keep_id
+  and m.user_id = m2.user_id;
+
 update public.sub_team_members m
 set sub_team_id = k.keep_id
 from (
