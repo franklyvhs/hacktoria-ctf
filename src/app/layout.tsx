@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main>{children}</main>
         <footer className="site-footer">
-          <p>Hacktoria &middot; ctf.hacktoria.com &middot; Story Driven OSINT Capture the Flag</p>
+          <p>Hacktoria &middot; hacktoria.com &middot; Story Driven OSINT Capture the Flag</p>
         </footer>
       </body>
     </html>
