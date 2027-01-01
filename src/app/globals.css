@@ -543,15 +543,16 @@ main img { max-width: 100%; height: auto; }
   display: inline-flex; align-items: center; gap: 0.5em;
 }
 .cta-discord svg { height: 1.1em; width: auto; display: block; }
-/* Hero: dot-matrix world map background */
+/* Hero: ops tracking map background (dot-matrix land, attack arcs, flight lanes) */
 .hero-map {
   position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  opacity: 0.6;
+  opacity: 0.75;
 }
 .hero-map svg { width: 100%; height: 100%; display: block; }
+.map-grid { stroke: rgba(128, 79, 255, 0.10); stroke-width: 0.5; }
 .map-dot { fill: rgba(128, 79, 255, 0.55); }
 .map-lane {
-  fill: none; stroke: rgba(0, 255, 255, 0.4); stroke-width: 1;
+  fill: none; stroke: rgba(0, 255, 255, 0.35); stroke-width: 1;
   stroke-dasharray: 2 6; animation: lane-flow 5s linear infinite;
 }
 @keyframes lane-flow { to { stroke-dashoffset: -16; } }
@@ -566,7 +567,33 @@ main img { max-width: 100%; height: auto; }
   0%, 100% { opacity: 0; stroke-width: 1; }
   50% { opacity: 0.7; stroke-width: 2.5; }
 }
+/* attack arcs: draw from source to target, then fade; ping fires on arrival */
+.map-arc {
+  fill: none; stroke: #804fff; stroke-width: 1.4; stroke-linecap: round;
+  stroke-dasharray: 100; animation: arc-fire 10s linear infinite;
+  filter: drop-shadow(0 0 2px rgba(128, 79, 255, 0.8));
+}
+@keyframes arc-fire {
+  0% { stroke-dashoffset: 100; opacity: 0; }
+  8% { opacity: 1; }
+  55% { stroke-dashoffset: 0; opacity: 1; }
+  72% { stroke-dashoffset: 0; opacity: 0; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.map-ping {
+  fill: none; stroke: #ff00ff; stroke-width: 1.5;
+  transform-box: fill-box; transform-origin: center;
+  animation: ping-hit 10s linear infinite;
+  filter: drop-shadow(0 0 3px rgba(255, 0, 255, 0.7));
+}
+@keyframes ping-hit {
+  0%, 52% { transform: scale(0); opacity: 0; }
+  56% { transform: scale(0.4); opacity: 0.9; }
+  95%, 100% { transform: scale(2.6); opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .map-lane, .map-city, .map-city-halo { animation: none; }
+  .map-lane, .map-city, .map-city-halo, .map-arc, .map-ping { animation: none; }
   .map-lane { stroke-dasharray: none; }
+  .map-arc { stroke-dasharray: none; opacity: 0.5; }
+  .map-ping { display: none; }
 }
