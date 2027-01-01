@@ -435,8 +435,10 @@ export default function EventLive({
                 </h3>
                 {w.grade && (
                   <p>
-                    <span className="solved-mark">
-                      Graded: {String(w.grade)} (+{String(w.bonus_points)} pts)
+                    <span className={w.grade === "denied" ? "muted" : "solved-mark"}>
+                      {w.grade === "denied"
+                        ? "Denied: no bonus"
+                        : `Graded: ${String(w.grade)} (+${String(w.bonus_points)} pts)`}
                     </span>
                   </p>
                 )}

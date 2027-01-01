@@ -14,7 +14,7 @@ export const metadata = {
 };
 
 /**
- * Public write-ups library: one write-up per team per finalized event,
+ * Public write-ups library: one write-up per squad per finalized event,
  * blog style, with event and team filters. The write-ups themselves
  * live on their own pages; RLS only exposes write-ups of finalized
  * events anyway.
@@ -29,7 +29,7 @@ export default async function WriteupsPage({
   const { data: writeupRows } = await supabase
     .from("write_ups")
     .select(
-      "id, content, created_at, events!inner(id, name, slug, status), teams(name)"
+      "id, content, created_at, events!inner(id, name, slug, status), teams(name), squads(name)"
     )
     .eq("events.status", "finalized")
     .order("created_at", { ascending: false });
@@ -45,11 +45,14 @@ export default async function WriteupsPage({
   const cards = writeups.map((w) => {
     const ev = Array.isArray(w.events) ? w.events[0] : w.events;
     const team = Array.isArray(w.teams) ? w.teams[0] : w.teams;
+    const squad = Array.isArray(w.squads) ? w.squads[0] : w.squads;
+    const teamName = (team?.name as string) ?? null;
     return {
       id: w.id as string,
       eventName: (ev?.name as string) ?? "",
       eventSlug: (ev?.slug as string) ?? "",
-      author: (team?.name as string) ?? "Unknown team",
+      author: (squad?.name as string) ?? teamName ?? "Unknown squad",
+      authorTeam: teamName,
       created_at: w.created_at as string,
       content: (w.content as string) ?? "",
     };
@@ -91,9 +94,9 @@ export default async function WriteupsPage({
             </select>
           </label>
           <label className="muted">
-            Team
+            Squad
             <select name="author" defaultValue={authorFilter}>
-              <option value="">All teams</option>
+              <option value="">All squads</option>
               {authorOptions.map((a) => (
                 <option key={a} value={a}>
                   {a}

@@ -66,7 +66,11 @@ export default function WriteupsTable({
                 {showEvent && <td>{eventNames?.[w.event_id] ?? ""}</td>}
                 <td>
                   {w.grade ? (
-                    w.grade + " (+" + w.bonus_points + ")"
+                    w.grade === "denied" ? (
+                      <span className="muted">denied</span>
+                    ) : (
+                      w.grade + " (+" + w.bonus_points + ")"
+                    )
                   ) : (
                     <span className="muted">waiting</span>
                   )}
@@ -94,6 +98,9 @@ export default function WriteupsTable({
                         </button>
                         <button className="ghost" onClick={() => onGrade(w, "perfect", b.perfect, "Perfect")}>
                           Perfect +{b.perfect}
+                        </button>
+                        <button className="ghost" onClick={() => onGrade(w, "denied", 0, "Denied")}>
+                          Deny
                         </button>
                       </>
                     )}

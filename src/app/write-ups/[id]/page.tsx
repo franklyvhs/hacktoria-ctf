@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 type Row = Record<string, any>;
 
 /**
- * A single public write-up: one team's story of one event. RLS only
+ * A single public write-up: one squad's story of one event. RLS only
  * serves write-ups of finalized events to the public, and we double-check
  * the event status before rendering.
  */
@@ -21,7 +21,7 @@ export default async function WriteupPage({ params }: { params: { id: string } }
   const { data: w } = await supabase
     .from("write_ups")
     .select(
-      "id, content, grade, bonus_points, created_at, events(id, name, slug, status), teams(name)"
+      "id, content, grade, bonus_points, created_at, events(id, name, slug, status), teams(name), squads(name)"
     )
     .eq("id", params.id)
     .maybeSingle();
@@ -32,7 +32,9 @@ export default async function WriteupPage({ params }: { params: { id: string } }
   const team = Array.isArray(writeup.teams) ? writeup.teams[0] : writeup.teams;
   const event = ev as Row | null;
   if (!event || event.status !== "finalized") notFound();
-  const author = (team?.name as string) ?? "Unknown team";
+  const squad = Array.isArray(writeup.squads) ? writeup.squads[0] : writeup.squads;
+  const teamName = (team?.name as string) ?? null;
+  const author = (squad?.name as string) ?? teamName ?? "Unknown squad";
 
   return (
     <>
@@ -52,8 +54,10 @@ export default async function WriteupPage({ params }: { params: { id: string } }
         </p>
         {writeup.grade && (
           <p>
-            <span className="solved-mark">
-              Graded: {String(writeup.grade)} (+{String(writeup.bonus_points)} pts)
+            <span className={writeup.grade === "denied" ? "muted" : "solved-mark"}>
+              {writeup.grade === "denied"
+                ? "Denied: no bonus"
+                : `Graded: ${String(writeup.grade)} (+${String(writeup.bonus_points)} pts)`}
             </span>
           </p>
         )}
