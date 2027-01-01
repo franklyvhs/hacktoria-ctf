@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { adminCall } from "@/lib/adminApi";
 import EventStatus from "@/components/EventStatus";
@@ -12,6 +12,7 @@ type EventRow = {
   name: string;
   status: string;
   briefing: string;
+  image_path: string | null;
   starts_at: string;
   ends_at: string;
   writeup_bonus_okay: number;
@@ -49,7 +50,7 @@ const emptyForm: EventForm = {
   writeup_bonus_decent: 50,
   writeup_bonus_perfect: 100,
 };
-import { helsinkiDisplayFromIso, helsinkiIsoFromDisplay } from "@/lib/helsinki";
+import { helsinkiDisplayFromNaive, helsinkiIsoFromNaive, helsinkiNaiveFromIso } from "@/lib/helsinki";
 
 export default function AdminEvents() {
   const [supabase] = useState(() => createClient());
@@ -59,6 +60,7 @@ export default function AdminEvents() {
   const [message, setMessage] = useState("");
   const [messageOk, setMessageOk] = useState(true);
   const [loaded, setLoaded] = useState(false);
+  const [imagePath, setImagePath] = useState<string | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [eventForm, setEventForm] = useState<EventForm>(emptyForm);
@@ -134,19 +136,55 @@ export default function AdminEvents() {
     if (data) window.open(data.signedUrl, "_blank", "noopener");
   }
 
+  function imagePublicUrl(path: string): string {
+    return supabase.storage.from("event-images").getPublicUrl(path).data.publicUrl;
+  }
+
+  async function uploadImage(e: ChangeEvent<HTMLInputElement>) {
+    if (!editingId) return;
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.set("event_id", editingId);
+    fd.set("file", file);
+    const res = await fetch("/api/event-image-upload", { method: "POST", body: fd });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || json.error) {
+      flash(json.error ?? "Upload failed", false);
+      return;
+    }
+    setImagePath(json.path ?? null);
+    flash("Featured image saved");
+    load();
+  }
+
+  async function removeImage() {
+    if (!editingId) return;
+    const res = await adminCall({ action: "remove_event_image", event_id: editingId });
+    if (res.error) {
+      flash(res.error, false);
+      return;
+    }
+    setImagePath(null);
+    flash("Featured image removed");
+    load();
+  }
+
   function startCreate() {
     setEditingId(null);
     setEventForm(emptyForm);
+    setImagePath(null);
   }
 
   function startEdit(e: EventRow) {
     setEditingId(e.id);
+    setImagePath(e.image_path ?? null);
     setEventForm({
       slug: e.slug,
       name: e.name,
       briefing: e.briefing ?? "",
-      starts_at: helsinkiDisplayFromIso(e.starts_at),
-      ends_at: helsinkiDisplayFromIso(e.ends_at),
+      starts_at: helsinkiNaiveFromIso(e.starts_at),
+      ends_at: helsinkiNaiveFromIso(e.ends_at),
       writeup_bonus_okay: e.writeup_bonus_okay,
       writeup_bonus_decent: e.writeup_bonus_decent,
       writeup_bonus_perfect: e.writeup_bonus_perfect,
@@ -158,14 +196,14 @@ export default function AdminEvents() {
       flash("Slug, name, start and end are all required.", false);
       return;
     }
-    const startsIso = helsinkiIsoFromDisplay(eventForm.starts_at);
+    const startsIso = helsinkiIsoFromNaive(eventForm.starts_at);
     if (!startsIso) {
-      flash("Start: use DD.MM.YYYY - HH:MM (Helsinki time), e.g. 08.01.2027 - 16:00", false);
+      flash("Start: pick a valid date and time.", false);
       return;
     }
-    const endsIso = helsinkiIsoFromDisplay(eventForm.ends_at);
+    const endsIso = helsinkiIsoFromNaive(eventForm.ends_at);
     if (!endsIso) {
-      flash("End: use DD.MM.YYYY - HH:MM (Helsinki time), e.g. 08.01.2027 - 22:00", false);
+      flash("End: pick a valid date and time.", false);
       return;
     }
     const payload = { ...eventForm, starts_at: startsIso, ends_at: endsIso };
@@ -344,22 +382,48 @@ export default function AdminEvents() {
         />
         <div className="form-row">
           <label className="muted">
-            Starts (Helsinki time)
+            Starts
             <input
-              placeholder="DD.MM.YYYY - HH:MM"
+              type="datetime-local"
               value={eventForm.starts_at}
               onChange={(e) => setEventForm({ ...eventForm, starts_at: e.target.value })}
             />
+            {eventForm.starts_at && (
+              <span className="muted">
+                {helsinkiDisplayFromNaive(eventForm.starts_at)} Helsinki
+              </span>
+            )}
           </label>
           <label className="muted">
-            Ends (Helsinki time)
+            Ends
             <input
-              placeholder="DD.MM.YYYY - HH:MM"
+              type="datetime-local"
               value={eventForm.ends_at}
               onChange={(e) => setEventForm({ ...eventForm, ends_at: e.target.value })}
             />
+            {eventForm.ends_at && (
+              <span className="muted">
+                {helsinkiDisplayFromNaive(eventForm.ends_at)} Helsinki
+              </span>
+            )}
           </label>
         </div>
+        {editingId && (
+          <div className="form-row event-image-row">
+            <label className="muted">
+              Featured image
+              <input type="file" accept="image/*" onChange={uploadImage} />
+            </label>
+            {imagePath && (
+              <div className="event-image-edit">
+                <img src={imagePublicUrl(imagePath)} alt="Current featured image" />
+                <button className="ghost" onClick={removeImage}>
+                  Remove
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         <div className="form-row bonus-row">
           <span className="muted">Write-up bonus points:</span>
           <label className="muted">
