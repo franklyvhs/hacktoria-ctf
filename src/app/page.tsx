@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { contentFor } from "@/lib/content";
+import { formatDayTime } from "@/lib/format";
 import HeroActions from "@/components/HeroActions";
 
 export const dynamic = "force-dynamic";
@@ -39,18 +40,18 @@ export default async function Home() {
   if (ongoing && ongoing.length > 0) {
     const ev = ongoing[0];
     eventLine = (
-      <p className="muted hero-event">
-        <span className="hero-event-live">Live now</span>{" "}
-        <Link href={`/events/${ev.slug}`}>{ev.name}</Link>
+      <p className="hero-event hero-event-live">
+        <span className="status-dot" aria-hidden="true" />
+        CTF Event Live Now: <Link href={`/events/${ev.slug}`}>{ev.name}</Link>
       </p>
     );
   } else if (upcoming && upcoming.length > 0) {
     const ev = upcoming[0];
     eventLine = (
-      <p className="muted hero-event">
-        Next operation:{" "}
+      <p className="hero-event hero-event-upcoming">
+        <span className="status-dot" aria-hidden="true" />
+        Upcoming Event, {formatDayTime(ev.starts_at)}:{" "}
         <Link href={`/events/${ev.slug}`}>{ev.name}</Link>
-        {" "}&middot; starts {new Date(ev.starts_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short", hour12: false })}
       </p>
     );
   }

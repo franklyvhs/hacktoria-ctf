@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import EventLive from "@/components/EventLive";
 import EventStatus from "@/components/EventStatus";
+import { formatDayTime } from "@/lib/format";
 
 export default async function EventPage({ params }: { params: { slug: string } }) {
   const supabase = createClient();
@@ -35,8 +36,8 @@ export default async function EventPage({ params }: { params: { slug: string } }
         {event.name}
       </h1>
       <p className="muted event-meta">
-        {new Date(event.starts_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short", hour12: false })} &rarr;{" "}
-        {new Date(event.ends_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short", hour12: false })} &middot; <EventStatus status={event.status} />
+        {formatDayTime(event.starts_at)} &rarr; {" "}
+        {formatDayTime(event.ends_at)} &middot; <EventStatus status={event.status} />
       </p>
       {event.briefing && (
         <section className="card">

@@ -1,0 +1,32 @@
+/**
+ * Date/time formatting for server-rendered pages. Server components run in
+ * UTC, so anything player-facing is formatted in Europe/Helsinki explicitly
+ * rather than trusting the server locale or timezone.
+ */
+
+/** Finnish-style date + 24h time, e.g. "05.01.2027 - 18:00". */
+export function formatDayTime(iso: string): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Helsinki",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(new Date(iso));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return get("day") + "." + get("month") + "." + get("year") + " - " + get("hour") + ":" + get("minute");
+}
+
+/** Finnish-style date only, e.g. "05.01.2027". */
+export function formatDay(iso: string): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Helsinki",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).formatToParts(new Date(iso));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return get("day") + "." + get("month") + "." + get("year");
+}

@@ -486,3 +486,11 @@ button.prog-finalize:hover { background: transparent; color: var(--danger); bord
 
 /* Admin: roomier grading buttons */
 .admin-content .writeup-actions button { padding: 0.45rem 0.95rem; }
+
+/* Homepage event line: color guide */
+.hero-event { display: inline-flex; align-items: center; gap: 0.55em; flex-wrap: wrap; }
+.hero-event .status-dot { width: 0.55em; height: 0.55em; flex: 0 0 auto; border-radius: 50%; background: currentColor; box-shadow: 0 0 5px currentColor; animation: status-glow 2.6s ease-in-out infinite; }
+.hero-event-live { color: #2bd97c; }
+.hero-event-upcoming { color: #4da3ff; }
+.hero-event-live a, .hero-event-upcoming a { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .hero-event .status-dot { animation: none; } }

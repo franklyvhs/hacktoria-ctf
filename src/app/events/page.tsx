@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import EventStatus from "@/components/EventStatus";
+import { formatDay } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ export default async function EventsArchive() {
               <Link href={`/events/${e.slug}`}>{e.name}</Link>
             </h2>
             <p className="muted event-meta">
-              {new Date(e.starts_at).toLocaleDateString()} &middot; <EventStatus status={e.status} />
+              {formatDay(e.starts_at)} &middot; <EventStatus status={e.status} />
             </p>
           </div>
         ))}
