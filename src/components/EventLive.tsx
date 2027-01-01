@@ -10,7 +10,7 @@ type Event = {
   id: string;
   slug: string;
   name: string;
-  status: "live" | "writeups" | "finalized";
+  status: "draft" | "live" | "writeups" | "finalized";
   starts_at: string;
   ends_at: string;
 };
