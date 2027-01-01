@@ -239,6 +239,22 @@ h1.kicker + h2 { margin-top: 1.1rem; }
   box-shadow: 0 0 18px rgba(0, 255, 255, 0.15);
 }
 
+/* ---------- text rhythm extras ---------- */
+h3 {
+  font-family: var(--font-heading), "Chakra Petch", sans-serif;
+  font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--muted); margin: 1.6rem 0 0.6rem;
+}
+.sub-section { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.sub-section h3 { margin-top: 0; }
+textarea {
+  display: block; width: 100%; margin-bottom: 0.75rem; resize: vertical;
+  font: inherit; background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); padding: 0.6rem 0.75rem;
+}
+.logo-preview { max-height: 6rem; max-width: 12rem; display: block; margin-bottom: 0.75rem; }
+.small { font-size: 0.85rem; }
+
 /* ---------- team profile + directory ---------- */
 .team-grid {
   display: grid;
@@ -259,9 +275,9 @@ h1.kicker + h2 { margin-top: 1.1rem; }
   justify-content: center; flex-shrink: 0; border-radius: 0;
 }
 .team-avatar { width: 2.5rem; height: 2.5rem; font-size: 0.9rem; }
-.team-avatar-lg { width: 4.5rem; height: 4.5rem; font-size: 1.4rem; }
-.team-header { display: flex; gap: 1rem; align-items: center; }
-.team-logo-lg { height: 4.5rem; width: auto; flex-shrink: 0; }
+.team-avatar-lg { width: 6rem; height: 6rem; font-size: 1.8rem; }
+.team-header { display: flex; gap: 1.25rem; align-items: center; }
+.team-logo-lg { height: 6rem; width: auto; flex-shrink: 0; }
 .team-name { font-size: 1.6rem; margin-bottom: 0.25rem; }
 .member-list { list-style: none; }
 .member-list li {
@@ -278,26 +294,14 @@ h1.kicker + h2 { margin-top: 1.1rem; }
 .name-edit-row { display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .name-edit-row input { width: 11rem; }
 
-/* ---------- global scoreboard (per-team) ---------- */
-.score-team-row {
-  display: flex; align-items: center; gap: 0.9rem;
-  padding: 0.85rem 0; border-bottom: 1px solid var(--border);
+/* ---------- global scoreboard (per-team table) ---------- */
+table.scoreboard th.score-pos, table.scoreboard td.score-pos { width: 6rem; }
+table.scoreboard td.score-points {
+  text-align: right; color: var(--accent); font-weight: 700;
+  font-size: 1.1rem; font-family: var(--font-heading), "Chakra Petch", sans-serif;
 }
-.score-team-row:last-child { border-bottom: none; }
-.score-rank {
-  color: var(--muted); font-family: var(--font-heading), "Chakra Petch", sans-serif;
-  font-size: 1.1rem; width: 2rem; text-align: right; flex-shrink: 0;
-}
-.score-team-id { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
-.score-events { font-size: 0.8rem; display: flex; gap: 1rem; flex-wrap: wrap; }
-.score-team-stats {
-  margin-left: auto; display: flex; align-items: baseline; gap: 1.25rem;
-  flex-shrink: 0; font-size: 0.85rem; white-space: nowrap;
-}
-.score-points {
-  color: var(--accent); font-weight: 700; font-size: 1.25rem;
-  font-family: var(--font-heading), "Chakra Petch", sans-serif;
-}
+.cell-right { text-align: right; }
+.score-team-id { display: inline-flex; align-items: center; gap: 0.75rem; }
 
 /* ---------- teams directory: your team ---------- */
 .team-card-mine { border-color: var(--accent); box-shadow: 0 0 18px rgba(0, 255, 255, 0.12); }

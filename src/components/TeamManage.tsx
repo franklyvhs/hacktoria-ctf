@@ -121,34 +121,36 @@ export default function TeamManage({ team }: { team: Team }) {
         Invite code: <code>{invite}</code>{" "}
         <button className="ghost" onClick={rotateInvite}>Rotate</button>
       </p>
-      <h3>Bio</h3>
-      <textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
-      <div style={{ marginTop: "0.5rem" }}>
+      <div className="sub-section">
+        <h3>Bio</h3>
+        <textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
         <button onClick={saveBio}>Save bio</button>
       </div>
-      <h3>Logo</h3>
-      {logoPath && (
-        <img
-          src={logoPublicUrl(logoPath)}
-          alt={`${team.name} logo`}
-          style={{ maxHeight: "6rem", maxWidth: "12rem", display: "block", marginBottom: "0.5rem" }}
+      <div className="sub-section">
+        <h3>Logo</h3>
+        {logoPath && (
+          <img
+            src={logoPublicUrl(logoPath)}
+            alt={`${team.name} logo`}
+            className="logo-preview"
+          />
+        )}
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          style={{ display: "none" }}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) uploadLogo(f);
+            if (fileInput.current) fileInput.current.value = "";
+          }}
         />
-      )}
-      <input
-        ref={fileInput}
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-        style={{ display: "none" }}
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) uploadLogo(f);
-          if (fileInput.current) fileInput.current.value = "";
-        }}
-      />
-      <p className="muted" style={{ fontSize: "0.85rem" }}>
-        PNG, JPEG or WebP, max 512 KB. Logos are scaled to a 250x250 square.
-      </p>
-      <button onClick={() => fileInput.current?.click()}>Upload logo</button>
+        <p className="muted small">
+          PNG, JPEG or WebP, max 512 KB. Logos are scaled to a 250x250 square.
+        </p>
+        <button onClick={() => fileInput.current?.click()}>Upload logo</button>
+      </div>
       {message && <p className={messageKind === "error" ? "error" : "success"}>{message}</p>}
     </section>
     </>

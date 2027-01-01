@@ -76,18 +76,33 @@ export default async function GlobalScoreboard() {
 
       {list.length ? (
         <div className="card">
-          {list.map((t, i) => (
-            <div className="score-team-row" key={t.teamId}>
-              <span className="score-rank">{i + 1}</span>
-              {t.logoPath ? (
-                <img src={logoUrl(t.logoPath)} alt={`${t.teamName} logo`} className="team-logo" />
-              ) : (
-                <span className="team-avatar">{String(t.teamName).slice(0, 2).toUpperCase()}</span>
-              )}
-              <Link href={`/teams/${t.teamSlug}`}>{t.teamName}</Link>
-              <span className="score-points">{t.points}</span>
-            </div>
-          ))}
+          <table className="scoreboard">
+            <thead>
+              <tr>
+                <th className="score-pos">Position</th>
+                <th>Team</th>
+                <th className="cell-right">Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((t, i) => (
+                <tr key={t.teamId}>
+                  <td className="muted score-pos">{i + 1}</td>
+                  <td>
+                    <span className="score-team-id">
+                      {t.logoPath ? (
+                        <img src={logoUrl(t.logoPath)} alt={`${t.teamName} logo`} className="team-logo" />
+                      ) : (
+                        <span className="team-avatar">{String(t.teamName).slice(0, 2).toUpperCase()}</span>
+                      )}
+                      <Link href={`/teams/${t.teamSlug}`}>{t.teamName}</Link>
+                    </span>
+                  </td>
+                  <td className="score-points">{t.points}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       ) : (
         <div className="card">
