@@ -13,6 +13,7 @@ type Event = {
   status: "draft" | "live" | "writeups" | "finalized";
   starts_at: string;
   ends_at: string;
+  writeup_bonus_perfect?: number;
 };
 type Challenge = {
   id: string;
@@ -59,6 +60,7 @@ export default function EventLive({
   const [writeupDraft, setWriteupDraft] = useState("");
   const [writeupMsg, setWriteupMsg] = useState("");
   const [writeupBusy, setWriteupBusy] = useState(false);
+  const [adjBySquad, setAdjBySquad] = useState<Record<string, number>>({});
 
   const load = useCallback(async () => {
     const solvesRes = await supabase
@@ -109,6 +111,22 @@ export default function EventLive({
       wRows.push(...((wRes.data ?? []) as unknown as Row[]));
     }
     setWriteups(wRows);
+
+    // Staff adjustments (write-up bonuses) for this event, per squad.
+    // RLS: squads see their own once graded; everyone once finalized.
+    if (allIds.length) {
+      const adjRes = await supabase
+        .from("score_adjustments")
+        .select("sub_team_id, points, write_ups!inner(event_id)")
+        .in("sub_team_id", allIds)
+        .eq("write_ups.event_id", event.id);
+      const adj: Record<string, number> = {};
+      for (const a of ((adjRes.data ?? []) as unknown as Row[])) {
+        if (a.sub_team_id == null) continue;
+        adj[String(a.sub_team_id)] = (adj[String(a.sub_team_id)] ?? 0) + (Number(a.points) || 0);
+      }
+      setAdjBySquad(adj);
+    }
 
     const teamIds = Array.from(
       new Set([...subs.map((s) => s.team_id), ...wRows.map((w) => String(w.team_id))])
@@ -167,7 +185,9 @@ export default function EventLive({
     [subTeams, teamNames]
   );
 
-  const totalPoints = challenges.reduce((a, c) => a + c.points, 0);
+  const totalPoints =
+    challenges.reduce((a, c) => a + c.points, 0) +
+    (event.writeup_bonus_perfect ?? 0);
   const progress = useMemo(() => {
     const map = new Map<string, { points: number; solves: number }>();
     for (const s of solves) {
@@ -177,11 +197,16 @@ export default function EventLive({
       cur.solves += 1;
       map.set(s.sub_team_id, cur);
     }
+    for (const [id, pts] of Object.entries(adjBySquad)) {
+      const cur = map.get(id) ?? { points: 0, solves: 0 };
+      cur.points += pts;
+      map.set(id, cur);
+    }
     const entries: [string, { points: number; solves: number }][] = [];
     map.forEach((value, key) => entries.push([key, value]));
     entries.sort((a, b) => b[1].points - a[1].points);
     return entries;
-  }, [solves, challenges]);
+  }, [solves, challenges, adjBySquad]);
 
   const mySolves = useMemo(
     () =>
