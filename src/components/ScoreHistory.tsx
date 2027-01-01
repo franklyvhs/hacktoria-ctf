@@ -11,10 +11,11 @@ type Solve = {
 };
 type Challenge = { id: string; points: number };
 
+// Hacktoria brand palette (Style and Branding, Notion Docs).
 const COLORS = [
-  "#4ade80", "#60a5fa", "#f472b6", "#facc15", "#fb923c",
-  "#a78bfa", "#2dd4bf", "#f87171", "#34d399", "#c084fc",
-  "#38bdf8", "#d9f99d",
+  "#804fff", "#00ffff", "#ff00ff", "#ffffff", "#5c36d4",
+  "#b3a0ff", "#7fffff", "#ff80ff", "#c8c8ff", "#40209a",
+  "#00cccc", "#d94dff",
 ];
 
 /**
@@ -88,7 +89,7 @@ export default function ScoreHistory({
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
-        style={{ width: "100%", height: "16rem", background: "var(--bg-inset, #111)" }}
+        style={{ width: "100%", height: "16rem", background: "var(--panel)" }}
         role="img"
         aria-label="Cumulative score per sub-team over the event"
       >
