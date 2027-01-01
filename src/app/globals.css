@@ -434,7 +434,7 @@ button.ghost:hover { color: var(--accent); border-color: var(--accent); backgrou
 
 /* write-ups library filters */
 .writeup-filters {
-  display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: end;
+  display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: flex-end;
   margin: 1.5rem 0 0;
 }
 .writeup-filters label {

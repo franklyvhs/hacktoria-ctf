@@ -25,8 +25,11 @@ export async function POST(request: NextRequest) {
   const supabase = createClient();
 
   let sid = request.cookies.get("ctf_sid")?.value;
-  const fresh = !sid;
-  if (fresh) sid = crypto.randomUUID();
+  let fresh = false;
+  if (!sid) {
+    sid = crypto.randomUUID();
+    fresh = true;
+  }
 
   // Duration beacon: update the row this session created earlier.
   const id = typeof body.id === "string" ? body.id : null;
