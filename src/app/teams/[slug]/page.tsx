@@ -42,7 +42,8 @@ export default async function TeamPage({ params }: { params: { slug: string } })
         {logoUrl && (
           <img src={logoUrl} alt={`${team.name} logo`} style={{ height: "3rem" }} />
         )}
-        <h1>{team.name}</h1>
+        <p className="kicker">// Team</p>
+      <h1>{team.name}</h1>
       </div>
       {team.bio && <p style={{ whiteSpace: "pre-wrap" }}>{team.bio}</p>}
       <section className="card">

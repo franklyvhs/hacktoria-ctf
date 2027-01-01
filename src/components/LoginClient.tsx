@@ -29,6 +29,7 @@ export default function LoginClient() {
 
   return (
     <div className="card" style={{ maxWidth: "26rem", margin: "3rem auto" }}>
+      <p className="kicker">// Login</p>
       <h1>Log in</h1>
       {sent ? (
         <>

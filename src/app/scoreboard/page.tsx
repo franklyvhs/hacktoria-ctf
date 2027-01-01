@@ -79,7 +79,7 @@ export default async function GlobalScoreboard() {
 
   return (
     <>
-      <p className="kicker">// PERMANENT OPERATIONAL RECORD</p>
+      <p className="kicker">// Scoreboard</p>
       <h1>Global Scoreboard</h1>
       <p className="muted">
         Every squad&apos;s points across all events on the platform.

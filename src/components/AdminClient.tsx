@@ -82,6 +82,7 @@ export default function AdminClient() {
 
   return (
     <>
+      <p className="kicker">// Admin</p>
       <h1>Admin</h1>
       {message && <p className="muted">{message}</p>}
 

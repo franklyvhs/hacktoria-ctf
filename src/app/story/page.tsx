@@ -8,7 +8,7 @@ export const metadata = {
 export default function StoryPage() {
   return (
     <>
-      <p className="kicker">// CLASSIFIED — LEVEL 5 CLEARANCE</p>
+      <p className="kicker">// Story</p>
       <h1>The Story</h1>
 
       <section className="card">

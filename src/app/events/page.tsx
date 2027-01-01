@@ -13,6 +13,7 @@ export default async function EventsArchive() {
 
   return (
     <>
+      <p className="kicker">// Events</p>
       <h1>Events</h1>
       <p className="muted">Past and upcoming Hacktoria CTF events.</p>
       {events?.map((e) => (

@@ -8,7 +8,7 @@ export const metadata = {
 export default function HowToPlayPage() {
   return (
     <>
-      <p className="kicker">// OPERATIONAL MANUAL</p>
+      <p className="kicker">// How to play</p>
       <h1>How to Play</h1>
 
       <section className="card">
