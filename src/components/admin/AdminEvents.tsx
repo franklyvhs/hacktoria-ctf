@@ -49,25 +49,7 @@ const emptyForm: EventForm = {
   writeup_bonus_decent: 50,
   writeup_bonus_perfect: 100,
 };
-
-/** ISO timestamp -> value for a datetime-local input (local time). */
-function toLocalInput(iso: string): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return (
-    d.getFullYear() +
-    "-" +
-    pad(d.getMonth() + 1) +
-    "-" +
-    pad(d.getDate()) +
-    "T" +
-    pad(d.getHours()) +
-    ":" +
-    pad(d.getMinutes())
-  );
-}
+import { helsinkiDisplayFromIso, helsinkiIsoFromDisplay } from "@/lib/helsinki";
 
 export default function AdminEvents() {
   const [supabase] = useState(() => createClient());
@@ -163,8 +145,8 @@ export default function AdminEvents() {
       slug: e.slug,
       name: e.name,
       briefing: e.briefing ?? "",
-      starts_at: toLocalInput(e.starts_at),
-      ends_at: toLocalInput(e.ends_at),
+      starts_at: helsinkiDisplayFromIso(e.starts_at),
+      ends_at: helsinkiDisplayFromIso(e.ends_at),
       writeup_bonus_okay: e.writeup_bonus_okay,
       writeup_bonus_decent: e.writeup_bonus_decent,
       writeup_bonus_perfect: e.writeup_bonus_perfect,
@@ -176,8 +158,19 @@ export default function AdminEvents() {
       flash("Slug, name, start and end are all required.", false);
       return;
     }
+    const startsIso = helsinkiIsoFromDisplay(eventForm.starts_at);
+    if (!startsIso) {
+      flash("Start: use DD.MM.YYYY - HH:MM (Helsinki time), e.g. 08.01.2027 - 16:00", false);
+      return;
+    }
+    const endsIso = helsinkiIsoFromDisplay(eventForm.ends_at);
+    if (!endsIso) {
+      flash("End: use DD.MM.YYYY - HH:MM (Helsinki time), e.g. 08.01.2027 - 22:00", false);
+      return;
+    }
+    const payload = { ...eventForm, starts_at: startsIso, ends_at: endsIso };
     if (editingId) {
-      const res = await adminCall({ action: "update_event", event_id: editingId, ...eventForm });
+      const res = await adminCall({ action: "update_event", event_id: editingId, ...payload });
       if (res.error) {
         flash(res.error, false);
         return;
@@ -185,7 +178,7 @@ export default function AdminEvents() {
       flash("Event updated");
       load();
     } else {
-      const res = await adminCall({ action: "create_event", ...eventForm });
+      const res = await adminCall({ action: "create_event", ...payload });
       if (res.error) {
         flash(res.error, false);
         return;
@@ -351,17 +344,17 @@ export default function AdminEvents() {
         />
         <div className="form-row">
           <label className="muted">
-            Starts
+            Starts (Helsinki time)
             <input
-              type="datetime-local"
+              placeholder="DD.MM.YYYY - HH:MM"
               value={eventForm.starts_at}
               onChange={(e) => setEventForm({ ...eventForm, starts_at: e.target.value })}
             />
           </label>
           <label className="muted">
-            Ends
+            Ends (Helsinki time)
             <input
-              type="datetime-local"
+              placeholder="DD.MM.YYYY - HH:MM"
               value={eventForm.ends_at}
               onChange={(e) => setEventForm({ ...eventForm, ends_at: e.target.value })}
             />
