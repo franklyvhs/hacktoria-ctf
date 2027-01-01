@@ -70,6 +70,21 @@ export default async function GlobalScoreboard() {
     bySquad.set(squad.id, agg);
   }
 
+  // Staff adjustments (write-up bonuses etc.) are credited to squads.
+  // RLS shows them publicly only once the graded event is finalized.
+  const squadIds = [...bySquad.keys()];
+  if (squadIds.length) {
+    const { data: adjRows } = await supabase
+      .from("score_adjustments")
+      .select("sub_team_id, points")
+      .not("sub_team_id", "is", null)
+      .in("sub_team_id", squadIds);
+    for (const a of (adjRows ?? []) as unknown as Row[]) {
+      const agg = bySquad.get(String(a.sub_team_id));
+      if (agg) agg.points += Number(a.points) || 0;
+    }
+  }
+
   const list = [...bySquad.values()].sort(
     (a, b) => b.points - a.points || a.squadName.localeCompare(b.squadName)
   );
