@@ -5,9 +5,10 @@ import { createClient } from "@/lib/supabase/server";
  * Page-view recorder for the self-hosted analytics. Two payload shapes:
  *  - { path, referrer }  -> record a new page view, returns its row id
  *  - { id, path, durationSeconds } -> close out a view with its duration
- * Staff (super admins) are not recorded, so testing does not pollute the
- * numbers. Referrers are reduced to the host and internal navigation is
- * not stored as a referrer.
+ * Writes go through the security definer functions record_page_view /
+ * finish_page_view, because the table's SELECT policy is staff-only and
+ * INSERT ... RETURNING would trip it. Staff traffic is not recorded, so
+ * testing does not pollute the numbers.
  */
 export async function POST(request: NextRequest) {
   let body: Record<string, unknown>;
@@ -31,15 +32,16 @@ export async function POST(request: NextRequest) {
     fresh = true;
   }
 
-  // Duration beacon: update the row this session created earlier.
+  // Duration beacon: close out the view this session created earlier.
   const id = typeof body.id === "string" ? body.id : null;
   const duration = Number(body.durationSeconds);
   if (id && duration >= 1 && duration <= 6 * 60 * 60) {
-    await supabase
-      .from("page_views")
-      .update({ duration_seconds: Math.round(duration) })
-      .eq("id", Number(id))
-      .eq("session_id", sid);
+    const { error: durError } = await supabase.rpc("finish_page_view", {
+      p_id: Number(id),
+      p_session: sid,
+      p_seconds: Math.round(duration),
+    });
+    if (durError) console.error("finish_page_view failed:", durError.message);
     return new NextResponse(null, { status: 204 });
   }
 
@@ -74,27 +76,19 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const { data: row, error: insertError } = await supabase
-    .from("page_views")
-    .insert({
-      session_id: sid,
-      path,
-      referrer,
-      country,
-      device,
-      user_id: user?.id ?? null,
-    })
-    .select("id")
-    .single();
-
-  if (insertError) {
-    // Surface the reason (schema cache, missing grant/policy) instead of
-    // silently dropping the page view.
-    console.error("track insert failed:", insertError.message);
-    return NextResponse.json({ id: null, error: insertError.message });
+  const { data: viewId, error: rpcError } = await supabase.rpc("record_page_view", {
+    p_session: sid,
+    p_path: path,
+    p_referrer: referrer,
+    p_country: country,
+    p_device: device,
+  });
+  if (rpcError) {
+    console.error("record_page_view failed:", rpcError.message);
+    return NextResponse.json({ id: null, error: rpcError.message });
   }
 
-  const res = NextResponse.json({ id: row?.id ?? null });
+  const res = NextResponse.json({ id: viewId ?? null });
   if (fresh) {
     res.cookies.set("ctf_sid", sid, {
       path: "/",
