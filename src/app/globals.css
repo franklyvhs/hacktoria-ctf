@@ -44,6 +44,50 @@ a { color: var(--accent); }
 }
 .muted { color: var(--muted); }
 
+/* ---------- landing page ---------- */
+.hero {
+  text-align: center;
+  padding: 4rem 1rem 3rem;
+  margin-bottom: 1.5rem;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% -10%, rgba(53, 208, 127, 0.12), transparent),
+    var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; }
+.hero-kicker {
+  color: var(--accent); font-weight: 700; letter-spacing: 0.25em;
+  font-size: 0.8rem; margin-bottom: 0.75rem;
+}
+.hero-sub { max-width: 34rem; margin: 0.75rem auto 1.5rem; }
+.hero-actions {
+  display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.btn-large, .btn-ghost-large {
+  display: inline-block;
+  padding: 0.75rem 1.75rem;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 1.05rem;
+}
+.btn-large { background: var(--accent-dark); color: #06130c; }
+.btn-large:hover { background: var(--accent); }
+.btn-ghost-large {
+  color: var(--text); border: 1px solid var(--border); background: transparent;
+}
+.btn-ghost-large:hover { border-color: var(--accent); color: var(--accent); }
+.hero-event { font-size: 1.05rem; }
+.feature-grid {
+  display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  margin-bottom: 1rem;
+}
+.how-list { margin: 0.75rem 0 1rem 1.25rem; }
+.how-list li { margin-bottom: 0.5rem; }
+
 .progress-track {
   background: var(--border); border-radius: 99px; height: 10px;
   overflow: hidden; margin: 0.35rem 0 0.75rem;
