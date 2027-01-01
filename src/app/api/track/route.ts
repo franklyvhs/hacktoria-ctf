@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
   const BOT_UA =
     /bot|crawl|spider|slurp|bingpreview|headless|curl|wget|python-requests|go-http-client|uptime|monitor|lighthouse|semrush|ahrefs|mj12/i;
   const JUNK_PATH =
-    /\.(php|env|git|asp|aspx|jsp|sql)$|/(wp-(admin|login|content|includes)|administrator|phpmyadmin|xmlrpc\.php|vendor|\.git)/i;
+    /\.(php|env|git|asp|aspx|jsp|sql)$|\/(wp-(admin|login|content|includes)|administrator|phpmyadmin|xmlrpc\.php|vendor|\.git)/i;
   if (BOT_UA.test(ua) || JUNK_PATH.test(path)) {
     return new NextResponse(null, { status: 204 });
   }
