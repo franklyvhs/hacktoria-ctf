@@ -1,3 +1,4 @@
+-- (comment-only touch to retrigger CI + Vercel after a missed deploy)
 -- 0012: super admins can see challenges of draft (upcoming) events,
 -- so they can preview and test-run an event before it goes live.
 -- 0006 hardened challenge_public to hide draft events entirely; the super
