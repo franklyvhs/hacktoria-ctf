@@ -255,22 +255,32 @@ export default function AdminClient() {
 
       <h2>Events</h2>
       <section className="card">
-        {events.map((e) => (
-          <div key={e.id} style={{ display: "flex", gap: "0.5rem", alignItems: "center", marginBottom: "0.75rem", flexWrap: "wrap" }}>
-            <strong style={{ flex: "1 1 12rem" }}>{e.name}</strong>
-            <span className="muted">
-              {e.status} &middot; {formatDate(e.starts_at)} &rarr; {formatDate(e.ends_at)}
-            </span>
-            <button className="ghost" onClick={() => startEdit(e)}>Edit</button>
-            <button className="ghost" onClick={() => { setChallengeEventId(e.id); setTab("challenges"); }}>
-              Challenges ({challenges.filter((c) => c.event_id === e.id).length})
-            </button>
-            <button className="ghost" onClick={() => call({ action: "set_status", event_id: e.id, status: "live" }, "Event is live")}>Live</button>
-            <button className="ghost" onClick={() => call({ action: "set_status", event_id: e.id, status: "writeups" }, "Write-ups window open")}>Write-ups</button>
-            <button className="ghost" onClick={() => { if (confirm(`Finalize "${e.name}"? Players can no longer submit.`)) call({ action: "set_status", event_id: e.id, status: "finalized" }, "Event finalized"); }}>Finalize</button>
-          </div>
-        ))}
-        {!events.length && <p className="muted">No events yet. Create the first one above.</p>}
+        <select value={editingId ?? ""} onChange={(e) => { const ev = events.find((x) => x.id === e.target.value); if (ev) startEdit(ev); }}>
+          <option value="">Select event</option>
+          {events.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+        </select>
+
+        {(() => {
+          const ev = events.find((x) => x.id === editingId);
+          if (!ev) return null;
+          return (
+            <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", marginTop: "1rem", flexWrap: "wrap" }}>
+              <strong style={{ flex: "1 1 12rem" }}>{ev.name}</strong>
+              <span className="muted">
+                {ev.status} &middot; {formatDate(ev.starts_at)} &rarr; {formatDate(ev.ends_at)}
+              </span>
+              <button className="ghost" onClick={() => { setChallengeEventId(ev.id); setTab("challenges"); }}>
+                Challenges ({challenges.filter((c) => c.event_id === ev.id).length})
+              </button>
+              <button className="ghost" onClick={() => call({ action: "set_status", event_id: ev.id, status: "live" }, "Event is live")}>Live</button>
+              <button className="ghost" onClick={() => call({ action: "set_status", event_id: ev.id, status: "writeups" }, "Write-ups window open")}>Write-ups</button>
+              <button className="ghost" onClick={() => { if (confirm(`Finalize "${ev.name}"? Players can no longer submit.`)) call({ action: "set_status", event_id: ev.id, status: "finalized" }, "Event finalized"); }}>Finalize</button>
+            </div>
+          );
+        })()}
+
+        {events.length > 0 && !editingId && <p className="muted">Pick an event above to edit it: the form at the top fills in. The box above always starts a fresh event.</p>}
+        {!events.length && <p className="muted">No events yet. Create the first one in the box above.</p>}
       </section>
 
       </>)}
