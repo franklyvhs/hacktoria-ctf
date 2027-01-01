@@ -29,7 +29,7 @@ export default async function StoryPage() {
       <Markdown text={body} />
 
       <p>
-        <Link href="/how-to-play">How to play</Link>
+        <Link href="/faq">How to play</Link>
         {" "}&middot;{" "}
         <Link href="/events">Browse the operations</Link>
       </p>
