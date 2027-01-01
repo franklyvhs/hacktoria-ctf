@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { contentFor } from "@/lib/content";
 import { formatDayTime } from "@/lib/format";
 import HeroActions from "@/components/HeroActions";
+import HeroMap from "@/components/HeroMap";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,7 @@ export default async function Home() {
   return (
     <div className="home-screen">
       <section className="hero">
+        <HeroMap />
         <h1>Story Driven OSINT<br />Capture The Flag Events</h1>
         <p className="muted hero-sub">{subText}</p>
         {eventLines}

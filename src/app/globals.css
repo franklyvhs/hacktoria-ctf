@@ -188,15 +188,7 @@ h1.kicker + h2 { margin-top: 1.1rem; }
   animation: glow-drift 18s ease-in-out infinite alternate;
 }
 /* faint ops grid + CRT scanlines, slowly sweeping */
-.hero::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background-image:
-    linear-gradient(rgba(128, 79, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(128, 79, 255, 0.08) 1px, transparent 1px),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 4px);
-  background-size: 80px 80px, 80px 80px, auto;
-  animation: scan-sweep 40s linear infinite;
-}
+
 .hero > * { position: relative; z-index: 1; }
 .hero h1 { font-size: clamp(2.6rem, 6.5vw, 4.4rem); line-height: 1.15; }
 .hero-sub { max-width: 47rem; margin: 1rem auto 2.25rem; font-size: 1.15rem; }
@@ -551,3 +543,30 @@ main img { max-width: 100%; height: auto; }
   display: inline-flex; align-items: center; gap: 0.5em;
 }
 .cta-discord svg { height: 1.1em; width: auto; display: block; }
+/* Hero: dot-matrix world map background */
+.hero-map {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  opacity: 0.6;
+}
+.hero-map svg { width: 100%; height: 100%; display: block; }
+.map-dot { fill: rgba(128, 79, 255, 0.55); }
+.map-lane {
+  fill: none; stroke: rgba(0, 255, 255, 0.4); stroke-width: 1;
+  stroke-dasharray: 2 6; animation: lane-flow 5s linear infinite;
+}
+@keyframes lane-flow { to { stroke-dashoffset: -16; } }
+.map-plane path { fill: #00ffff; }
+.map-city { fill: #00ffff; animation: city-pulse 4.5s ease-in-out infinite; }
+.map-city-halo { fill: none; stroke: rgba(0, 255, 255, 0.5); animation: city-halo 4.5s ease-in-out infinite; }
+@keyframes city-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+@keyframes city-halo {
+  0%, 100% { opacity: 0; stroke-width: 1; }
+  50% { opacity: 0.7; stroke-width: 2.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-lane, .map-city, .map-city-halo { animation: none; }
+  .map-lane { stroke-dasharray: none; }
+}
