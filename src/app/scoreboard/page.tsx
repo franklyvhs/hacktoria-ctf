@@ -87,8 +87,8 @@ export default async function GlobalScoreboard() {
             <thead>
               <tr>
                 <th>#</th>
-                <th>Sub-team</th>
-                <th>Team</th>
+                <th>Squad</th>
+                <th>Unit</th>
                 <th>Event</th>
                 <th>Solves</th>
                 <th>First blood</th>

@@ -37,7 +37,7 @@ export default function TeamsClient() {
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
     const { data, error } = await supabase.rpc("register_team", { p_name: name, p_slug: slug });
     if (error) { setMessage(error.message); return; }
-    setMessage("Team registered. You are the admin. Share your invite code from the team page.");
+    setMessage("Unit registered. You are the admin. Share your invite code from the unit page.");
     loadTeam();
   }
 
@@ -50,7 +50,12 @@ export default function TeamsClient() {
 
   return (
     <>
-      <h1 className="kicker">// Teams</h1>
+      <h1 className="kicker">// Units</h1>
+      <p className="muted">
+        A unit is your permanent group of agents. For each event, up to
+        five unit members form a squad to play. Create a unit, or join one
+        with an invite code.
+      </p>
       {checkedAuth && !userId ? (
         <div className="card">
           <p className="muted">
@@ -61,34 +66,34 @@ export default function TeamsClient() {
       ) : teamSlug ? (
         <div className="card">
           <p className="success">
-            You are on a team.{" "}
+            You are in a unit.{" "}
             View and manage it on the{" "}
-            <Link href={`/teams/${teamSlug}`}>team page</Link>.
+            <Link href={`/teams/${teamSlug}`}>unit page</Link>.
           </p>
         </div>
       ) : (
         <>
           <section className="card">
-            <h2>Create a team</h2>
+            <h2>Create a unit</h2>
             <p className="muted">
-              Starting something new? Register a team and become its admin:
-              you get the invite code, logo and bio controls. Give your squad
+              Starting something new? Register a unit and become its admin:
+              you get the invite code, logo and bio controls. Give your unit
               a name people will remember.
             </p>
             <div className="form-row">
-              <input placeholder="Team name" value={name} onChange={(e) => setName(e.target.value)} />
-              <button onClick={registerTeam}>Create team</button>
+              <input placeholder="Unit name" value={name} onChange={(e) => setName(e.target.value)} />
+              <button onClick={registerTeam}>Create unit</button>
             </div>
           </section>
           <section className="card">
-            <h2>Join a team</h2>
+            <h2>Join a unit</h2>
             <p className="muted">
               Got an invite code from your team admin? Enter it here and
               you&apos;re in.
             </p>
             <div className="form-row">
               <input placeholder="Invite code" value={code} onChange={(e) => setCode(e.target.value)} />
-              <button onClick={joinTeam}>Join team</button>
+              <button onClick={joinTeam}>Join unit</button>
             </div>
           </section>
         </>

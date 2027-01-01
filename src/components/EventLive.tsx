@@ -168,7 +168,7 @@ export default function EventLive({
         ...f,
         [challengeId]:
           data.result === "CORRECT" ? "Correct! Nice work." :
-          data.result === "ALREADY_SOLVED" ? "Already solved by your sub-team." :
+          data.result === "ALREADY_SOLVED" ? "Already solved by your squad." :
           "Wrong answer, keep digging.",
       }));
       if (data.result === "CORRECT") load();
@@ -199,7 +199,7 @@ export default function EventLive({
       .eq("user_id", userId)
       .limit(1);
     const rows = (res.data ?? []) as unknown as Row[];
-    if (!rows.length) throw new Error("Join a team first");
+    if (!rows.length) throw new Error("Join a unit first");
     return rows[0].team_id;
   }
 
@@ -302,7 +302,7 @@ export default function EventLive({
           <section key={c.id} className="card">
             <h3>
               {c.title} <span className="muted">{c.points} pts</span>{" "}
-              {solvedByUs && <span className="solved-mark">&#10003; solved by your sub-team</span>}
+              {solvedByUs && <span className="solved-mark">&#10003; solved by your squad</span>}
             </h3>
             <p style={{ whiteSpace: "pre-wrap" }}>{c.description}</p>
             {eventOpen && (
@@ -390,7 +390,7 @@ export default function EventLive({
                 );
               })
           ) : (
-            <p className="muted">Only sub-teams that played this event can submit write-ups.</p>
+            <p className="muted">Only squads that played this event can submit write-ups.</p>
           )}
         </>
       )}
@@ -443,7 +443,7 @@ export default function EventLive({
           }}
         >
           <div className="card" style={{ width: "26rem" }}>
-            <h3>Which sub-team are you playing with?</h3>
+            <h3>Which squad are you playing with?</h3>
             {subTeams.map((s) => (
               <button key={s.id} className="ghost" style={{ display: "block", margin: "0.5rem 0", width: "100%" }}
                 onClick={() => pickSubTeam(s.id)}>
@@ -451,7 +451,7 @@ export default function EventLive({
               </button>
             ))}
             <div style={{ display: "flex", gap: "0.5rem", marginTop: "1rem" }}>
-              <input placeholder="New sub-team name" value={newSubTeamName}
+              <input placeholder="New squad name" value={newSubTeamName}
                 onChange={(e) => setNewSubTeamName(e.target.value)} />
               <button onClick={() => pickSubTeam(null, newSubTeamName)}>Create</button>
             </div>

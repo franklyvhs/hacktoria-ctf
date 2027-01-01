@@ -8,7 +8,7 @@ export default function Home() {
         <p className="muted hero-sub">
           Hacktoria organizes monthly capture the flag events, overlaying a
           fictional world of espionage over the real world around us. Create
-          or join your team and prove yourself on the global OSINT stage.
+          or join a unit and prove yourself on the global OSINT stage.
           Free to play, forever.
         </p>
         <HeroActions />
