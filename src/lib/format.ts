@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: a8b4aec6f522ad8d1f6cb5239c771c4e5d7f3f74)
 /**
  * Date/time formatting for server-rendered pages. Server components run in
  * UTC, so anything player-facing is formatted in Europe/Helsinki explicitly
@@ -29,4 +30,18 @@ export function formatDay(iso: string): string {
   }).formatToParts(new Date(iso));
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
   return get("day") + "." + get("month") + "." + get("year");
+}
+
+/** Full event duration, e.g. "05.01.2027 - 18:00 → 22:00" (same day)
+ *  or "05.01.2027 - 18:00 → 07.01.2027 - 20:00". */
+export function formatRange(startsAt: string, endsAt: string): string {
+  const start = formatDayTime(startsAt);
+  const end = formatDayTime(endsAt);
+  const startDay = formatDay(startsAt);
+  const endDay = formatDay(endsAt);
+  if (startDay === endDay) {
+    const endTime = end.split(" - ")[1] ?? end;
+    return startDay + " - " + (start.split(" - ")[1] ?? "") + " → " + endTime;
+  }
+  return start + " → " + end;
 }

@@ -1,7 +1,8 @@
+successfully downloaded text file (SHA: 99ad87e5550e30bdcb8f8f3928621934f3d5df38)
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import EventStatus from "@/components/EventStatus";
-import { formatDay } from "@/lib/format";
+import { formatRange } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export default async function EventsArchive() {
               <Link href={`/events/${e.slug}`}>{e.name}</Link>
             </h2>
             <p className="muted event-meta">
-              {formatDay(e.starts_at)} &middot; <EventStatus status={e.status} />
+              {formatRange(e.starts_at, e.ends_at)} &middot; <EventStatus status={e.status} />
             </p>
           </div>
         ))}

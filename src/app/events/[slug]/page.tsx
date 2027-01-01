@@ -1,9 +1,11 @@
+successfully downloaded text file (SHA: 53337c56acf7290d3e193f399a6e1821c83478cf)
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import EventLive from "@/components/EventLive";
 import EventStatus from "@/components/EventStatus";
-import { formatDayTime } from "@/lib/format";
+import { formatRange } from "@/lib/format";
+import EventFlow from "@/components/EventFlow";
 
 export default async function EventPage({ params }: { params: { slug: string } }) {
   const supabase = createClient();
@@ -36,9 +38,9 @@ export default async function EventPage({ params }: { params: { slug: string } }
         {event.name}
       </h1>
       <p className="muted event-meta">
-        {formatDayTime(event.starts_at)} &rarr; {" "}
-        {formatDayTime(event.ends_at)} &middot; <EventStatus status={event.status} />
+        {formatRange(event.starts_at, event.ends_at)} &middot; <EventStatus status={event.status} />
       </p>
+      <EventFlow status={event.status} />
       {event.briefing && (
         <section className="card">
           <h2>Briefing</h2>
