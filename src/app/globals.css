@@ -470,3 +470,19 @@ button.prog-finalize:hover { background: transparent; color: var(--danger); bord
 .admin-content .card > :last-child { margin-bottom: 0; }
 .admin-content .status-progress { margin-bottom: 0.9rem; }
 .admin-content .scoreboard th, .admin-content .scoreboard td { padding: 0.65rem 0.75rem; }
+
+/* Admin: nav row sits left like the rest of the site */
+.admin-nav { justify-content: flex-start; }
+
+/* Standalone meta lines get room below when followed by cards */
+.event-meta { margin-bottom: 1rem; }
+.admin-content .event-meta { margin: 0.25rem 0 1.4rem; }
+
+/* Admin: bonus points row + primary action spacing */
+.bonus-row { align-items: center; gap: 0.75rem; }
+.bonus-row label { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0; }
+.bonus-row label input { width: 5.5rem; flex: 0 0 auto; margin: 0; }
+.admin-content .save-actions { margin-top: 1.2rem; }
+
+/* Admin: roomier grading buttons */
+.admin-content .writeup-actions button { padding: 0.45rem 0.95rem; }

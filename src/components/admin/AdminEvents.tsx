@@ -375,36 +375,40 @@ export default function AdminEvents() {
             />
           </label>
         </div>
-        <label className="muted">
-          Write-up bonus points: okay
-          <input
-            type="number"
-            style={{ width: "4.5rem" }}
-            value={eventForm.writeup_bonus_okay}
-            onChange={(e) =>
-              setEventForm({ ...eventForm, writeup_bonus_okay: Number(e.target.value) })
-            }
-          />
-          , decent
-          <input
-            type="number"
-            style={{ width: "4.5rem" }}
-            value={eventForm.writeup_bonus_decent}
-            onChange={(e) =>
-              setEventForm({ ...eventForm, writeup_bonus_decent: Number(e.target.value) })
-            }
-          />
-          , perfect
-          <input
-            type="number"
-            style={{ width: "4.5rem" }}
-            value={eventForm.writeup_bonus_perfect}
-            onChange={(e) =>
-              setEventForm({ ...eventForm, writeup_bonus_perfect: Number(e.target.value) })
-            }
-          />
-        </label>
-        <div className="form-row">
+        <div className="form-row bonus-row">
+          <span className="muted">Write-up bonus points:</span>
+          <label className="muted">
+            okay
+            <input
+              type="number"
+              value={eventForm.writeup_bonus_okay}
+              onChange={(e) =>
+                setEventForm({ ...eventForm, writeup_bonus_okay: Number(e.target.value) })
+              }
+            />
+          </label>
+          <label className="muted">
+            decent
+            <input
+              type="number"
+              value={eventForm.writeup_bonus_decent}
+              onChange={(e) =>
+                setEventForm({ ...eventForm, writeup_bonus_decent: Number(e.target.value) })
+              }
+            />
+          </label>
+          <label className="muted">
+            perfect
+            <input
+              type="number"
+              value={eventForm.writeup_bonus_perfect}
+              onChange={(e) =>
+                setEventForm({ ...eventForm, writeup_bonus_perfect: Number(e.target.value) })
+              }
+            />
+          </label>
+        </div>
+        <div className="form-row save-actions">
           <button onClick={saveEvent}>{editingId ? "Save changes" : "Create event"}</button>
           {editingId && (
             <button className="ghost" onClick={startCreate}>
