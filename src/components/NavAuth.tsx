@@ -19,7 +19,7 @@ export default function NavAuth() {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) =>
       setState(session?.user ? "in" : "out")
     );
-    return () => sub.unsubscribe();
+    return () => sub.subscription.unsubscribe();
   }, [supabase]);
 
   async function logout() {
