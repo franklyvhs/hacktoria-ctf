@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const { data: row } = await supabase
+  const { data: row, error: insertError } = await supabase
     .from("page_views")
     .insert({
       session_id: sid,
@@ -86,6 +86,13 @@ export async function POST(request: NextRequest) {
     })
     .select("id")
     .single();
+
+  if (insertError) {
+    // Surface the reason (schema cache, missing grant/policy) instead of
+    // silently dropping the page view.
+    console.error("track insert failed:", insertError.message);
+    return NextResponse.json({ id: null, error: insertError.message });
+  }
 
   const res = NextResponse.json({ id: row?.id ?? null });
   if (fresh) {
