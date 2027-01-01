@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Chakra_Petch, JetBrains_Mono } from "next/font/google";
+import NavAuth from "@/components/NavAuth";
 import "./globals.css";
 
 const chakraPetch = Chakra_Petch({
@@ -38,20 +39,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${chakraPetch.variable} ${jetbrainsMono.variable}`}>
       <body>
         <header className="site-header">
-          <Link href="/" className="brand" aria-label="Hacktoria CTF home">
-            <img src="/brand/hacktoria-long.svg" alt="Hacktoria CTF" className="brand-logo" />
-          </Link>
-          <nav>
-            <Link href="/events">Events</Link>
-            <Link href="/scoreboard">Scoreboard</Link>
-            <Link href="/story">Story</Link>
-            <Link href="/how-to-play">How to play</Link>
-            <Link href="/login">Login</Link>
-          </nav>
+          <div className="wrap header-inner">
+            <Link href="/" className="brand" aria-label="Hacktoria CTF home">
+              <img src="/brand/hacktoria-long.svg" alt="Hacktoria CTF" className="brand-logo" />
+            </Link>
+            <nav>
+              <Link href="/events">Events</Link>
+              <Link href="/scoreboard">Scoreboard</Link>
+              <Link href="/story">Story</Link>
+              <Link href="/how-to-play">How to play</Link>
+              <NavAuth />
+            </nav>
+          </div>
         </header>
-        <main>{children}</main>
+        <main className="wrap">{children}</main>
         <footer className="site-footer">
-          <p>Hacktoria &middot; ctf.hacktoria.com &middot; Story Driven OSINT Capture the Flag</p>
+          <div className="wrap">
+            <p>Hacktoria &middot; ctf.hacktoria.com &middot; Story Driven OSINT Capture the Flag</p>
+          </div>
         </footer>
       </body>
     </html>
