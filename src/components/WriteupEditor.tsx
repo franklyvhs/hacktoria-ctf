@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import Markdown from "@/components/Markdown";
 import { downscaleImage } from "@/lib/images";
 
@@ -10,22 +9,24 @@ const MAX_IMAGES = 10;
 /**
  * Markdown editor for player write-ups: formatting toolbar, preview toggle
  * and inline image uploads. Images are downscaled to 1200px WebP client-side
- * and stored in the private writeups bucket; the markdown references them
- * through /api/writeup-file so the URLs never expire.
+ * and posted to /api/writeup-upload, which stores them in the private
+ * writeups bucket; the markdown references them through /api/writeup-file
+ * so the URLs never expire.
  */
 export default function WriteupEditor({
   value,
   onChange,
-  uploadPath,
+  eventId,
+  teamId,
   rows = 8,
 }: {
   value: string;
   onChange: (v: string) => void;
-  /** Storage folder for image uploads: {event_id}/{team_id} */
-  uploadPath: string;
+  /** Event the write-up belongs to (storage folder {event_id}/{team_id}) */
+  eventId: string;
+  teamId: string;
   rows?: number;
 }) {
-  const [supabase] = useState(() => createClient());
   const [preview, setPreview] = useState(false);
   const [imgBusy, setImgBusy] = useState(false);
   const [editorMsg, setEditorMsg] = useState("");
@@ -75,16 +76,24 @@ export default function WriteupEditor({
       const blob = await downscaleImage(file, 1200);
       const base = file.name.replace(/\.[^.]+$/, "").replace(/[^\w.\-]+/g, "_");
       const name = Date.now() + "-" + (base || "image") + ".webp";
-      const path = uploadPath + "/" + name;
-      const { error } = await supabase.storage.from("writeups").upload(path, blob, {
-        contentType: "image/webp",
-        upsert: true,
-      });
-      if (error) {
-        setEditorMsg(error.message);
+      const form = new FormData();
+      form.set("event_id", eventId);
+      form.set("team_id", teamId);
+      form.set("file", new File([blob], name, { type: "image/webp" }));
+      const res = await fetch("/api/writeup-upload", { method: "POST", body: form });
+      let data: { path?: string; error?: string } = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = {};
+      }
+      if (!res.ok || !data.path) {
+        setEditorMsg(data.error ?? "Image upload failed.");
         return;
       }
-      wrapSelection("\n![image](/api/writeup-file/" + path + ")\n");
+      wrapSelection("\n![image](/api/writeup-file/" + data.path + ")\n");
+    } catch {
+      setEditorMsg("Image upload failed.");
     } finally {
       setImgBusy(false);
       if (fileRef.current) fileRef.current.value = "";

@@ -125,7 +125,9 @@ export default async function WriteupsPage({
           return (
             <div key={c.id} className="card">
               <h2>
-                <Link href={`/write-ups/${c.id}`}>{c.eventName || "Write-up"}</Link>
+                <Link href={`/write-ups/${c.id}`}>
+                  {c.eventName ? c.eventName + " - " + c.author : "Write-up"}
+                </Link>
               </h2>
               <p className="muted event-meta">
                 {c.eventName} &middot; {c.author} &middot; {formatDay(c.created_at)}

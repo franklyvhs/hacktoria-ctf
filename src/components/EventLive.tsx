@@ -332,7 +332,11 @@ export default function EventLive({
         return (
           <section key={c.id} className="card">
             <h3>
-              {c.title} <span className="muted">{c.points} pts</span>{" "}
+              {c.title}{" "}
+              <span className="muted" style={{ opacity: 0.7 }}>
+                {"// "}
+                {c.points} pts
+              </span>{" "}
               {solvedByUs && <span className="solved-mark">&#10003; solved by your squad</span>}
             </h3>
             <p style={{ whiteSpace: "pre-wrap" }}>{c.description}</p>
@@ -371,8 +375,8 @@ export default function EventLive({
         <>
           <h2>Write-up</h2>
           <p className="muted">
-            One write-up per team for the whole event, submitted by a team
-            admin. Bonus points are awarded by Hacktoria staff after review.
+            Submit a write-up for bonus points. Amount of points depends on
+            quality of write-up. Will be hand checked by staff.
           </p>
           {!userId ? (
             <p className="muted">
@@ -391,7 +395,8 @@ export default function EventLive({
               <WriteupEditor
                 value={writeupDraft || (myWriteup?.content as string) || ""}
                 onChange={setWriteupDraft}
-                uploadPath={`${event.id}/${myTeamId}`}
+                eventId={event.id}
+                teamId={myTeamId}
               />
               <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem", alignItems: "center" }}>
                 <input

@@ -45,7 +45,7 @@ export default async function WriteupPage({ params }: { params: { id: string } }
       </h1>
 
       <section className="card">
-        <h2>{event.name} write-up</h2>
+        <h2>{event.name} - {author}</h2>
         <p className="muted event-meta">
           <Link href={`/events/${event.slug}`}>{event.name}</Link> &middot; {author}{" "}
           &middot; {formatDay(writeup.created_at)}
