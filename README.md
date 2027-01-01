@@ -3,7 +3,7 @@
 Hacktoria's platform for story driven OSINT CTF events: teams, sub-teams, live
 scoreboards, answer submission, write-ups, and a public archive of past events.
 
-Runs at **ctf.hacktoria.com**.
+Runs at **https://hacktoria.com** (CTF platform at the root domain; SERPENT HQ game at play.hacktoria.com).
 
 ## Stack
 
