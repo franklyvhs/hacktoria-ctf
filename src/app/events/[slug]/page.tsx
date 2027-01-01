@@ -26,6 +26,16 @@ export default async function EventPage({ params }: { params: { slug: string } }
     data: { user },
   } = await supabase.auth.getUser();
 
+  // Super admins can preview upcoming (draft) events in full, to test-run
+  // challenges before the event goes live. Everyone else gets the teaser.
+  let isSuperAdmin = false;
+  if (user) {
+    const { data: adminFlag } = await supabase.rpc("is_super_admin", {
+      p_user: user.id,
+    });
+    isSuperAdmin = !!adminFlag;
+  }
+
   return (
     <>
       <h1 className="kicker">
@@ -46,7 +56,7 @@ export default async function EventPage({ params }: { params: { slug: string } }
           alt={event.name}
         />
       )}
-      {event.briefing && event.status !== "draft" && (
+      {event.briefing && (event.status !== "draft" || isSuperAdmin) && (
         <>
           <h2>Briefing</h2>
           <section className="card">
@@ -54,19 +64,29 @@ export default async function EventPage({ params }: { params: { slug: string } }
           </section>
         </>
       )}
-      {event.status === "draft" ? (
+      {event.status === "draft" && !isSuperAdmin ? (
         <section className="card">
           <p className="muted">
             This event has not started yet. Challenges unlock when the event goes live.
           </p>
         </section>
       ) : (
+        event.status === "draft" && (
+          <section className="card" style={{ borderColor: "#ffd54d" }}>
+            <p className="muted">
+              Draft preview: only super admins can see this event. Answers can
+              be submitted to test the challenges before going live.
+            </p>
+          </section>
+        )
+      )}
+      {event.status !== "draft" || isSuperAdmin ? (
         <EventLive
           event={event}
           challenges={challenges ?? []}
           userId={user?.id ?? null}
         />
-      )}
+      ) : null}
     </>
   );
 }
