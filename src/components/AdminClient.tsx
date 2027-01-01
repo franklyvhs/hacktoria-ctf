@@ -65,6 +65,7 @@ export default function AdminClient() {
 
   // Challenge authoring.
   const [challengeEventId, setChallengeEventId] = useState("");
+  const [tab, setTab] = useState<"events" | "challenges" | "content" | "writeups">("events");
   const [newChallenge, setNewChallenge] = useState({ title: "", description: "", points: 100, answer: "" });
   const [editedChallenges, setEditedChallenges] = useState<Record<string, { title: string; description: string; points: number; answer: string }>>({});
 
@@ -201,6 +202,14 @@ export default function AdminClient() {
 
       {message && <p className={messageOk ? "success" : "error"}>{message}</p>}
 
+      <nav className="admin-tabs">
+        <button className={tab === "events" ? "on" : "ghost"} onClick={() => setTab("events")}>Events</button>
+        <button className={tab === "challenges" ? "on" : "ghost"} onClick={() => setTab("challenges")}>Challenges</button>
+        <button className={tab === "content" ? "on" : "ghost"} onClick={() => setTab("content")}>Content pages</button>
+        <button className={tab === "writeups" ? "on" : "ghost"} onClick={() => setTab("writeups")}>Write-ups</button>
+      </nav>
+
+      {tab === "events" && (<>
       <h2>{editingId ? `Edit event: ${eventForm.name || "(unnamed)"}` : "New event"}</h2>
       <section className="card">
         {editingId && (
@@ -253,17 +262,20 @@ export default function AdminClient() {
               {e.status} &middot; {formatDate(e.starts_at)} &rarr; {formatDate(e.ends_at)}
             </span>
             <button className="ghost" onClick={() => startEdit(e)}>Edit</button>
-            <button className="ghost" onClick={() => { setChallengeEventId(e.id); window.scrollTo({ top: 0 }); }}>
+            <button className="ghost" onClick={() => { setChallengeEventId(e.id); setTab("challenges"); }}>
               Challenges ({challenges.filter((c) => c.event_id === e.id).length})
             </button>
             <button className="ghost" onClick={() => call({ action: "set_status", event_id: e.id, status: "live" }, "Event is live")}>Live</button>
             <button className="ghost" onClick={() => call({ action: "set_status", event_id: e.id, status: "writeups" }, "Write-ups window open")}>Write-ups</button>
-            <button className="ghost" onClick={() => call({ action: "set_status", event_id: e.id, status: "finalized" }, "Event finalized")}>Finalize</button>
+            <button className="ghost" onClick={() => { if (confirm(`Finalize "${e.name}"? Players can no longer submit.`)) call({ action: "set_status", event_id: e.id, status: "finalized" }, "Event finalized"); }}>Finalize</button>
           </div>
         ))}
         {!events.length && <p className="muted">No events yet. Create the first one above.</p>}
       </section>
 
+      </>)}
+
+      {tab === "challenges" && (<>
       <h2>Challenges{challengeEvent ? `: ${challengeEvent.name}` : ""}</h2>
       <section className="card">
         <select value={challengeEventId} onChange={(e) => setChallengeEventId(e.target.value)}>
@@ -340,6 +352,9 @@ export default function AdminClient() {
         )}
       </section>
 
+      </>)}
+
+      {tab === "content" && (<>
       <h2>Content pages</h2>
       <section className="card">
         <select value={contentKey} onChange={(e) => setContentKey(e.target.value as ContentKey)}>
@@ -363,6 +378,9 @@ export default function AdminClient() {
         </div>
       </section>
 
+      </>)}
+
+      {tab === "writeups" && (<>
       <h2>Write-up review{ungraded ? ` (${ungraded} waiting)` : ""}</h2>
       <section className="card">
         {writeups.map((w) => {
@@ -401,6 +419,7 @@ export default function AdminClient() {
         })}
         {!writeups.length && <p className="muted">No write-ups yet.</p>}
       </section>
+      </>)}
     </>
   );
 }

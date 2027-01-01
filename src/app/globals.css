@@ -399,3 +399,16 @@ button.ghost:hover { color: var(--accent); border-color: var(--accent); backgrou
   letter-spacing: 0.12em; font-size: 0.75rem; font-weight: 700;
   border: 1px solid var(--accent-hover); padding: 0.1rem 0.45rem;
 }
+
+/* Admin tab navigation */
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 1.75rem;
+}
+.admin-tabs button.on {
+  border-color: var(--brand);
+  color: var(--accent);
+  font-weight: 600;
+}
