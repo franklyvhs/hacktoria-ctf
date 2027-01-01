@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: 53337c56acf7290d3e193f399a6e1821c83478cf)
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";

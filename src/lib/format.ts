@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: a8b4aec6f522ad8d1f6cb5239c771c4e5d7f3f74)
 /**
  * Date/time formatting for server-rendered pages. Server components run in
  * UTC, so anything player-facing is formatted in Europe/Helsinki explicitly

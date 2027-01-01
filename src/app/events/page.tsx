@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: 99ad87e5550e30bdcb8f8f3928621934f3d5df38)
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import EventStatus from "@/components/EventStatus";
