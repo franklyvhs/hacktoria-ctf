@@ -98,9 +98,7 @@ export default async function WriteupsPage({
   const filtered = cards.filter(
     (c) =>
       (!eventFilter || c.eventSlug === eventFilter) &&
-      (!authorFilter ||
-        c.author === authorFilter ||
-        (authorFilter === "*" && false))
+      (!authorFilter || c.author === authorFilter)
   );
 
   // Author values contain "/" which is fine as a select value in a GET form.
@@ -138,7 +136,7 @@ export default async function WriteupsPage({
           </label>
           <button>Filter</button>
           {(eventFilter || authorFilter) && (
-            <Link className="ghost-button" href="/write-ups">
+            <Link href="/write-ups" className="muted">
               Clear
             </Link>
           )}
