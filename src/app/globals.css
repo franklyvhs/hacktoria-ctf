@@ -278,6 +278,31 @@ h1.kicker + h2 { margin-top: 1.1rem; }
 .name-edit-row { display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .name-edit-row input { width: 11rem; }
 
+/* ---------- global scoreboard (per-team) ---------- */
+.score-team-row {
+  display: flex; align-items: center; gap: 0.9rem;
+  padding: 0.85rem 0; border-bottom: 1px solid var(--border);
+}
+.score-team-row:last-child { border-bottom: none; }
+.score-rank {
+  color: var(--muted); font-family: var(--font-heading), "Chakra Petch", sans-serif;
+  font-size: 1.1rem; width: 2rem; text-align: right; flex-shrink: 0;
+}
+.score-team-id { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.score-events { font-size: 0.8rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+.score-team-stats {
+  margin-left: auto; display: flex; align-items: baseline; gap: 1.25rem;
+  flex-shrink: 0; font-size: 0.85rem; white-space: nowrap;
+}
+.score-points {
+  color: var(--accent); font-weight: 700; font-size: 1.25rem;
+  font-family: var(--font-heading), "Chakra Petch", sans-serif;
+}
+
+/* ---------- teams directory: your team ---------- */
+.team-card-mine { border-color: var(--accent); box-shadow: 0 0 18px rgba(0, 255, 255, 0.12); }
+.badge-mine { margin-left: 0.5rem; }
+
 /* ---------- score history chart ---------- */
 .score-grid { display: flex; gap: 0.35rem; align-items: stretch; }
 .score-y-labels {

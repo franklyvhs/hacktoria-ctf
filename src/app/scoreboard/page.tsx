@@ -4,25 +4,23 @@ import { createClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Global Scoreboard — Hacktoria CTF",
-  description: "Every squad, every event, every point. The permanent operational record.",
+  title: "Scoreboard — Hacktoria CTF",
+  description: "Every team, every event, every point. The permanent operational record.",
 };
 
 // Results from supabase-js without generated DB types are loosely typed;
 // keep them as records to stay strict-mode friendly.
 type Row = Record<string, any>;
 
-type Agg = {
-  subTeamId: string;
-  subTeamName: string;
+type TeamAgg = {
+  teamId: string;
   teamName: string;
   teamSlug: string;
   logoPath: string | null;
-  eventName: string;
-  eventSlug: string;
   points: number;
   solves: number;
   firstBloods: number;
+  events: { name: string; points: number }[];
 };
 
 export default async function GlobalScoreboard() {
@@ -31,8 +29,9 @@ export default async function GlobalScoreboard() {
   const { data: solveRows } = await supabase
     .from("solves")
     .select(
-      "sub_team_id, challenge_id, first_blood, sub_teams!inner(id, name, team:teams!inner(name, slug, logo_path), events!inner(name, slug, status))"
+      "sub_team_id, challenge_id, first_blood, sub_teams!inner(team:teams!inner(id, name, slug, logo_path), events!inner(name, starts_at))"
     );
+
   const rows = (solveRows ?? []) as unknown as Row[];
 
   const challengeIds = [...new Set(rows.map((r) => r.challenge_id))];
@@ -47,35 +46,54 @@ export default async function GlobalScoreboard() {
     }
   }
 
-  const bySubTeam = new Map<string, Agg>();
+  // Aggregate per team, with a per-event point breakdown.
+  const byTeam = new Map<string, TeamAgg>();
+  const eventOrder = new Map<string, string>(); // event name -> starts_at
   for (const r of rows) {
-    const sub = Array.isArray(r.sub_teams) ? r.sub_teams[0] : r.sub_teams;
-    const team = Array.isArray(sub.team) ? sub.team[0] : sub.team;
-    const ev = Array.isArray(sub.events) ? sub.events[0] : sub.events;
-    let a = bySubTeam.get(r.sub_team_id);
-    if (!a) {
-      a = {
-        subTeamId: r.sub_team_id,
-        subTeamName: sub.name,
+    const team = (Array.isArray(r.sub_teams?.team) ? r.sub_teams.team[0] : r.sub_teams?.team) as Row | undefined;
+    const event = (Array.isArray(r.sub_teams?.events) ? r.sub_teams.events[0] : r.sub_teams?.events) as Row | undefined;
+    if (!team || !event) continue;
+    const pts = pointsByChallenge.get(r.challenge_id) ?? 0;
+
+    const agg =
+      byTeam.get(team.id) ??
+      {
+        teamId: team.id,
         teamName: team.name,
         teamSlug: team.slug,
         logoPath: team.logo_path ?? null,
-        eventName: ev.name,
-        eventSlug: ev.slug,
         points: 0,
         solves: 0,
         firstBloods: 0,
+        events: [],
       };
-      bySubTeam.set(r.sub_team_id, a);
+    agg.points += pts;
+    agg.solves += 1;
+    if (r.first_blood) agg.firstBloods += 1;
+
+    let ev = agg.events.find((e) => e.name === event.name);
+    if (!ev) {
+      ev = { name: event.name, points: 0 };
+      agg.events.push(ev);
+      eventOrder.set(event.name, String(event.starts_at ?? ""));
     }
-    a.points += pointsByChallenge.get(r.challenge_id) ?? 0;
-    a.solves += 1;
-    if (r.first_blood) a.firstBloods += 1;
+    ev.points += pts;
+
+    byTeam.set(team.id, agg);
   }
 
-  const list = [...bySubTeam.values()].sort(
-    (a, b) => b.points - a.points || b.solves - a.solves
+  const list = [...byTeam.values()].sort(
+    (a, b) => b.points - a.points || b.firstBloods - a.firstBloods || a.teamName.localeCompare(b.teamName)
   );
+  // Breakdown in chronological event order.
+  for (const t of list) {
+    t.events.sort((a, b) =>
+      String(eventOrder.get(a.name)).localeCompare(String(eventOrder.get(b.name)))
+    );
+  }
+
+  const logoUrl = (path: string) =>
+    `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/team-logos/${path}`;
 
   return (
     <>
@@ -87,45 +105,40 @@ export default async function GlobalScoreboard() {
 
       {list.length ? (
         <div className="card">
-          <table className="scoreboard">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Sub-team</th>
-                <th>Team</th>
-                <th>Event</th>
-                <th>Solves</th>
-                <th>First blood</th>
-                <th>Points</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((a, i) => (
-                <tr key={a.subTeamId}>
-                  <td className="muted">{i + 1}</td>
-                  <td>{a.subTeamName}</td>
-                  <td>
-                    <Link href={`/teams/${a.teamSlug}`}>{a.teamName}</Link>
-                  </td>
-                  <td>
-                    <Link href={`/events/${a.eventSlug}`}>{a.eventName}</Link>
-                  </td>
-                  <td>{a.solves}</td>
-                  <td className={a.firstBloods ? "first-blood" : "muted"}>
-                    {a.firstBloods || "—"}
-                  </td>
-                  <td className="solved-mark">{a.points}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {list.map((t, i) => (
+            <div className="score-team-row" key={t.teamId}>
+              <span className="score-rank">{i + 1}</span>
+              {t.logoPath ? (
+                <img src={logoUrl(t.logoPath)} alt={`${t.teamName} logo`} className="team-logo" />
+              ) : (
+                <span className="team-avatar">{String(t.teamName).slice(0, 2).toUpperCase()}</span>
+              )}
+              <span className="score-team-id">
+                <Link href={`/teams/${t.teamSlug}`}>{t.teamName}</Link>
+                <span className="muted score-events">
+                  {t.events.map((e) => (
+                    <span key={e.name}>
+                      {e.name} <strong>{e.points}</strong>
+                    </span>
+                  ))}
+                </span>
+              </span>
+              <span className="score-team-stats">
+                <span className="muted">
+                  {t.solves} solve{t.solves === 1 ? "" : "s"}
+                  {" \u00b7 "}
+                  {t.firstBloods} first blood{t.firstBloods === 1 ? "" : "s"}
+                </span>
+                <span className="score-points">{t.points}</span>
+              </span>
+            </div>
+          ))}
         </div>
       ) : (
         <div className="card">
           <p className="muted">
-            Nothing on the record yet. The first squads will appear here as
-            soon as an event goes live.{" "}
-            <Link href="/events">Browse the events</Link>.
+            Nothing on the record yet. The first teams will appear here as
+            soon as an event goes live.
           </p>
         </div>
       )}

@@ -63,13 +63,7 @@ export default function TeamsClient() {
           </p>
         </div>
       ) : teamSlug ? (
-        <div className="card">
-          <p className="success">
-            You are on a team.{" "}
-            View and manage it on the{" "}
-            <Link href={`/teams/${teamSlug}`}>team page</Link>.
-          </p>
-        </div>
+        null
       ) : (
         <>
           <h2>Create a team</h2>
