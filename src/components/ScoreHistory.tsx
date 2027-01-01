@@ -20,7 +20,7 @@ const COLORS = [
 
 function formatTick(ms: number, withDate: boolean) {
   const d = new Date(ms);
-  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
   if (!withDate) return time;
   const date = d.toLocaleDateString([], { month: "short", day: "numeric" });
   return `${date} ${time}`;

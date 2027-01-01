@@ -34,10 +34,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <span className="sep"> / </span>
         admin
       </h1>
-      <div className="admin-layout">
-        <AdminNav />
-        <div>{children}</div>
-      </div>
+      <AdminNav />
+      <div className="admin-content">{children}</div>
     </>
   );
 }

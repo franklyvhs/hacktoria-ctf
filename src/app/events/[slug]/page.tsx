@@ -35,8 +35,8 @@ export default async function EventPage({ params }: { params: { slug: string } }
         {event.name}
       </h1>
       <p className="muted event-meta">
-        {new Date(event.starts_at).toLocaleString()} &rarr;{" "}
-        {new Date(event.ends_at).toLocaleString()} &middot; <EventStatus status={event.status} />
+        {new Date(event.starts_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short", hour12: false })} &rarr;{" "}
+        {new Date(event.ends_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short", hour12: false })} &middot; <EventStatus status={event.status} />
       </p>
       {event.briefing && (
         <section className="card">

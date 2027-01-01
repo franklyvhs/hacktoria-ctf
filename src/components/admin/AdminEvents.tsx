@@ -422,11 +422,13 @@ export default function AdminEvents() {
             {new Date(ev.starts_at).toLocaleString(undefined, {
               dateStyle: "medium",
               timeStyle: "short",
+              hour12: false,
             })}
             {" \u2192 "}
             {new Date(ev.ends_at).toLocaleString(undefined, {
               dateStyle: "medium",
               timeStyle: "short",
+              hour12: false,
             })}
           </p>
 

@@ -50,7 +50,7 @@ export default async function Home() {
       <p className="muted hero-event">
         Next operation:{" "}
         <Link href={`/events/${ev.slug}`}>{ev.name}</Link>
-        {" "}&middot; starts {new Date(ev.starts_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+        {" "}&middot; starts {new Date(ev.starts_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short", hour12: false })}
       </p>
     );
   }
