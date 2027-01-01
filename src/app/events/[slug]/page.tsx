@@ -41,10 +41,12 @@ export default async function EventPage({ params }: { params: { slug: string } }
       </p>
       <EventFlow status={event.status} />
       {event.briefing && (
-        <section className="card">
+        <>
           <h2>Briefing</h2>
-          <p style={{ whiteSpace: "pre-wrap" }}>{event.briefing}</p>
-        </section>
+          <section className="card">
+            <p style={{ whiteSpace: "pre-wrap" }}>{event.briefing}</p>
+          </section>
+        </>
       )}
       <EventLive
         event={event}
