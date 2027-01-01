@@ -544,3 +544,10 @@ main img { max-width: 100%; height: auto; }
 }
 /* Squads: member tree like a directory listing */
 .squad-tree { list-style: none; margin: 0.25rem 0 0; padding-left: 1.35rem; }
+
+/* Discord CTA: icon + label, aligned with the text */
+.btn-large.cta-discord, .btn-ghost-large.cta-discord,
+.nav-btn.cta-discord, .nav-btn-ghost.cta-discord {
+  display: inline-flex; align-items: center; gap: 0.5em;
+}
+.cta-discord svg { height: 1.1em; width: auto; display: block; }

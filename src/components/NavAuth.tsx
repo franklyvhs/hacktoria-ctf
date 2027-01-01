@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import DiscordIcon from "@/components/DiscordIcon";
 
 /**
- * Top-bar auth state: Login + Register links when logged out,
+ * Top-bar auth state: Login + Discord links when logged out,
  * Team + Log out when logged in. The Team button goes straight to
  * the user's team page, or the create/join page if they have no team.
  */
@@ -65,7 +66,14 @@ export default function NavAuth() {
     return (
       <>
         <Link href="/login" className="nav-btn">Login</Link>
-        <Link href="/login" className="nav-btn-ghost">Register</Link>
+        <a
+        className="nav-btn-ghost cta-discord"
+        href="https://discord.gg/WyjtaBKGcz"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <DiscordIcon /> Discord
+      </a>
       </>
     );
   }
