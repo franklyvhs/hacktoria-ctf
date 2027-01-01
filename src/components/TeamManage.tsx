@@ -26,28 +26,35 @@ export default function TeamManage({ team }: { team: Team }) {
   const [invite, setInvite] = useState(team.invite_code);
   const [logoPath, setLogoPath] = useState(team.logo_path);
   const [message, setMessage] = useState("");
+  const [messageKind, setMessageKind] = useState<"error" | "success">("success");
+
+  function report(kind: "error" | "success", text: string) {
+    setMessageKind(kind);
+    setMessage(text);
+  }
 
   async function saveBio() {
     const { error } = await supabase.from("teams").update({ bio }).eq("id", team.id);
-    setMessage(error ? error.message : "Bio saved.");
+    if (error) { report("error", error.message); return; }
+    report("success", "Bio saved.");
   }
 
   async function rotateInvite() {
     const { data, error } = await supabase.rpc("rotate_team_invite_code", {
       p_team: team.id,
     });
-    if (error) { setMessage(error.message); return; }
+    if (error) { report("error", error.message); return; }
     setInvite(data as string);
-    setMessage("New invite code generated. The old one no longer works.");
+    report("success", "New invite code generated. The old one no longer works.");
   }
 
   async function uploadLogo(file: File) {
     if (!ALLOWED_LOGO_TYPES.includes(file.type)) {
-      setMessage("Logo must be PNG, JPEG or WebP.");
+      report("error", "Logo must be PNG, JPEG or WebP.");
       return;
     }
     if (file.size > MAX_LOGO_BYTES) {
-      setMessage("Logo must be under 512 KB.");
+      report("error", "Logo must be under 512 KB.");
       return;
     }
     const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
@@ -55,7 +62,7 @@ export default function TeamManage({ team }: { team: Team }) {
     const { error: upErr } = await supabase.storage
       .from("team-logos")
       .upload(path, file, { upsert: true });
-    if (upErr) { setMessage(upErr.message); return; }
+    if (upErr) { report("error", upErr.message); return; }
     // Remove a previous logo with a different extension.
     if (logoPath && logo_pathDifferent(logoPath, path)) {
       await supabase.storage.from("team-logos").remove([logoPath]);
@@ -64,9 +71,9 @@ export default function TeamManage({ team }: { team: Team }) {
       .from("teams")
       .update({ logo_path: path })
       .eq("id", team.id);
-    if (dbErr) { setMessage(dbErr.message); return; }
+    if (dbErr) { report("error", dbErr.message); return; }
     setLogoPath(path);
-    setMessage("Logo uploaded.");
+    report("success", "Logo uploaded.");
   }
 
   function logo_pathDifferent(oldPath: string, newPath: string) {
@@ -107,7 +114,7 @@ export default function TeamManage({ team }: { team: Team }) {
       <button className="ghost" onClick={() => fileInput.current?.click()}>
         Upload logo (PNG/JPEG/WebP, max 512 KB)
       </button>
-      {message && <p className="muted">{message}</p>}
+      {message && <p className={messageKind === "error" ? "error" : "success"}>{message}</p>}
     </section>
   );
 
