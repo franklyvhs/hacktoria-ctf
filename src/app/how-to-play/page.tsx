@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export const metadata = {
   title: "How to Play — Hacktoria CTF",
-  description: "How Hacktoria CTF events work: units, squads, solving and write-ups.",
+  description: "How Hacktoria CTF events work: teams, sub-teams, solving and write-ups.",
 };
 
 export default function HowToPlayPage() {
@@ -19,20 +19,20 @@ export default function HowToPlayPage() {
       </section>
 
       <section className="card">
-        <h2>2. Join a unit</h2>
+        <h2>2. Join a team</h2>
         <p>
-          A unit is your permanent group of agents. Register a new unit (you
+          Teams are permanent groups of agents. Register a new team (you
           become its admin: invite code, logo, bio, other admins), or join
           an existing one with its invite code.
         </p>
       </section>
 
       <section className="card">
-        <h2>3. Pick your squad</h2>
+        <h2>3. Pick a sub-team</h2>
         <p>
-          Each event is played by a squad of up to five members from your
-          unit. Joining a squad is your registration for that event.
-          Playing alone? You get a squad of one.
+          Each event is played by a sub-team of up to five members from your
+          team. Joining a sub-team is your registration for that event.
+          Playing alone? You get a sub-team of one.
         </p>
       </section>
 

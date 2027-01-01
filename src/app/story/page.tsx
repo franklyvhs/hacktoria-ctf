@@ -50,7 +50,7 @@ export default function StoryPage() {
         <h2>The operations</h2>
         <p>
           Events are organized operations with a fixed window: when an
-          operation goes live, squads of up to five agents compete to solve
+          operation goes live, sub-teams of up to five agents compete to solve
           its challenges first. When the window closes, the write-up phase
           begins &mdash; agents document how they cracked each challenge,
           and the best write-ups earn bonus points. Once an operation is
