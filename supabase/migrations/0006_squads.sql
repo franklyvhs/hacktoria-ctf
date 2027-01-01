@@ -25,7 +25,7 @@ update public.sub_team_members m
 set sub_team_id = k.keep_id
 from (
   select s.id as dup_id,
-         (select min(s2.id) from public.sub_teams s2
+         (select min(s2.id::text)::uuid from public.sub_teams s2
           where s2.team_id = s.team_id and s2.name = s.name) as keep_id
   from public.sub_teams s
 ) k
@@ -35,7 +35,7 @@ update public.solves s
 set sub_team_id = k.keep_id
 from (
   select s1.id as dup_id,
-         (select min(s2.id) from public.sub_teams s2
+         (select min(s2.id::text)::uuid from public.sub_teams s2
           where s2.team_id = s1.team_id and s2.name = s1.name) as keep_id
   from public.sub_teams s1
 ) k
@@ -45,7 +45,7 @@ update public.write_ups w
 set sub_team_id = k.keep_id
 from (
   select s1.id as dup_id,
-         (select min(s2.id) from public.sub_teams s2
+         (select min(s2.id::text)::uuid from public.sub_teams s2
           where s2.team_id = s1.team_id and s2.name = s1.name) as keep_id
   from public.sub_teams s1
 ) k
@@ -55,14 +55,14 @@ update public.score_adjustments a
 set sub_team_id = k.keep_id
 from (
   select s1.id as dup_id,
-         (select min(s2.id) from public.sub_teams s2
+         (select min(s2.id::text)::uuid from public.sub_teams s2
           where s2.team_id = s1.team_id and s2.name = s1.name) as keep_id
   from public.sub_teams s1
 ) k
 where a.sub_team_id = k.dup_id and k.dup_id <> k.keep_id;
 
 delete from public.sub_teams d
-where d.id <> (select min(s2.id) from public.sub_teams s2
+where d.id <> (select min(s2.id::text)::uuid from public.sub_teams s2
                where s2.team_id = d.team_id and s2.name = d.name);
 
 -- A player may have ended up in more than one squad after the merge
