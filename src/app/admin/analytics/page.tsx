@@ -43,6 +43,25 @@ function topCount(rows: Row[], key: string, limit: number): [string, number][] {
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit);
 }
 
+/**
+ * Like topCount, but counts unique visitors (daily session ids) per value
+ * instead of raw page views, so one person reading ten pages counts once.
+ */
+function topCountVisitors(rows: Row[], key: string, limit: number): [string, number][] {
+  const sessions = new Map<string, Set<string>>();
+  for (const r of rows) {
+    const v = r[key];
+    if (!v) continue;
+    const set = sessions.get(String(v)) ?? new Set<string>();
+    set.add(String(r.session_id));
+    sessions.set(String(v), set);
+  }
+  return [...sessions.entries()]
+    .map(([k, s]) => [k, s.size] as [string, number])
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit);
+}
+
 function fmtDuration(seconds: number): string {
   if (!seconds) return "-";
   const m = Math.floor(seconds / 60);
@@ -178,10 +197,10 @@ export default async function AdminAnalyticsPage({
     ? withDuration.reduce((a, v) => a + v.duration, 0) / withDuration.length
     : 0;
 
-  const countries = topCount(views, "country", 8);
-  const referrers = topCount(views, "referrer", 8);
+  const countries = topCountVisitors(views, "country", 8);
+  const referrers = topCountVisitors(views, "referrer", 8);
   const pages = topCount(views, "path", 10);
-  const devices = topCount(views, "device", 4);
+  const devices = topCountVisitors(views, "device", 4);
   const deviceTotal = devices.reduce((a, [, n]) => a + n, 0);
 
   // ---- game statistics ----
