@@ -587,6 +587,9 @@ main img { max-width: 100%; height: auto; }
 .analytics-graph polyline { fill: none; stroke: var(--accent); stroke-width: 2; }
 .analytics-graph polygon { fill: rgba(0, 255, 255, 0.08); }
 .analytics-graph circle { fill: var(--accent); }
+.analytics-graph text { fill: var(--muted); font-size: 11px; font-family: var(--font-text); }
+.analytics-graph .gridline { stroke: var(--border); stroke-dasharray: 2 4; }
+.analytics-graph .hover-target { fill: transparent; stroke: none; }
 /* Collapsible event statistics */
 details.event-stats > summary { cursor: pointer; }
 details.event-stats[open] > summary { margin-bottom: 0.75rem; }

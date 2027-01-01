@@ -123,11 +123,36 @@ export default async function AdminAnalyticsPage({
     bucket.views += 1;
     bucket.sessions.add(v.session_id as string);
   }
-  const series = [...byDay.entries()].map(([day, b]) => ({
-    day,
-    visitors: b.sessions.size,
-    views: b.views,
-  }));
+  const series = [...byDay.entries()].map(([day, b]) => {
+    // Per-day visit stats for the chart tooltip (same metrics as the cards).
+    const perSession = new Map<string, { views: number; duration: number }>();
+    for (const v of views) {
+      if (String(v.started_at).slice(0, 10) !== day) continue;
+      const sid = v.session_id as string;
+      const cur = perSession.get(sid) ?? { views: 0, duration: 0 };
+      cur.views += 1;
+      cur.duration += (v.duration_seconds as number) ?? 0;
+      perSession.set(sid, cur);
+    }
+    const sess = [...perSession.values()];
+    const dayVisitors = sess.length;
+    const dayViews = sess.reduce((a, s) => a + s.views, 0);
+    const dayBounce = dayVisitors
+      ? Math.round((sess.filter((s) => s.views === 1).length / dayVisitors) * 100)
+      : 0;
+    const timed = sess.filter((s) => s.duration > 0);
+    const dayDuration = timed.length
+      ? timed.reduce((a, s) => a + s.duration, 0) / timed.length
+      : 0;
+    return {
+      day,
+      visitors: dayVisitors,
+      views: dayViews,
+      viewsPerVisit: dayVisitors ? dayViews / dayVisitors : 0,
+      bounceRate: dayBounce,
+      duration: dayDuration,
+    };
+  });
 
   // ---- visit model: a visit is one session on one day ----
   const visits = new Map<string, { views: number; duration: number; hasDuration: boolean }>();
@@ -178,20 +203,28 @@ export default async function AdminAnalyticsPage({
 
   // ---- graph geometry ----
   const W = 720;
-  const H = 200;
-  const PAD = 10;
+  const H = 230;
+  const PAD_L = 36;
+  const PAD_R = 10;
+  const PAD_T = 12;
+  const PAD_B = 26;
+  const plotW = W - PAD_L - PAD_R;
+  const plotH = H - PAD_T - PAD_B;
   const maxVisitors = Math.max(1, ...series.map((s) => s.visitors));
-  const stepX = series.length > 1 ? (W - 2 * PAD) / (series.length - 1) : 0;
-  const points = series.map((s, i) => {
-    const x = PAD + i * stepX;
-    const y = H - PAD - (s.visitors / maxVisitors) * (H - 2 * PAD - 12);
-    return [x, y] as [number, number];
-  });
+  const niceMax = Math.max(2, Math.ceil(maxVisitors / 2) * 2);
+  const stepX = series.length > 1 ? plotW / (series.length - 1) : 0;
+  const yFor = (v: number) => PAD_T + (1 - v / niceMax) * plotH;
+  const points = series.map((s, i) => [PAD_L + i * stepX, yFor(s.visitors)] as [number, number]);
   const linePoints = points.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1)).join(" ");
+  const baseY = yFor(0);
   const areaPoints =
-    PAD + "," + (H - PAD) + " " + linePoints + " " + (PAD + (series.length - 1) * stepX).toFixed(1) + "," + (H - PAD);
+    PAD_L + "," + baseY + " " + linePoints + " " + (PAD_L + (series.length - 1) * stepX).toFixed(1) + "," + baseY;
   const labelFor = (day: string) => day.slice(8) + "." + day.slice(5, 7);
-  const labelIdx = [0, Math.floor((series.length - 1) / 2), series.length - 1];
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({
+    v: Math.round(f * niceMax),
+    y: yFor(f * niceMax),
+  }));
+  const xLabelStep = Math.max(1, Math.ceil(series.length / 8));
 
   const stat = (label: string, value: string) => (
     <section className="card" style={{ flex: "1 1 9rem" }}>
@@ -247,20 +280,39 @@ export default async function AdminAnalyticsPage({
         <>
           <h3>Visitors per day · {periodLabel(period)}</h3>
           <svg className="analytics-graph" viewBox={"0 0 " + W + " " + H} role="img" aria-label="Unique visitors per day">
+            {ticks.map((tk, i) => (
+              <g key={"t" + i}>
+                <line x1={PAD_L} x2={W - PAD_R} y1={tk.y} y2={tk.y} className="gridline" />
+                <text x={4} y={tk.y + 4}>{tk.v}</text>
+              </g>
+            ))}
             <polygon points={areaPoints} />
             <polyline points={linePoints} />
-            {points.map(([x, y], i) => (
-              <circle key={i} cx={x} cy={y} r={series[i].visitors > 0 ? 3 : 0}>
-                <title>
-                  {labelFor(series[i].day)}: {series[i].visitors} visitors, {series[i].views} page views
-                </title>
-              </circle>
+            {series.map((s, i) =>
+              i % xLabelStep === 0 || i === series.length - 1 ? (
+                <text key={"x" + i} x={points[i][0]} y={H - 6} textAnchor={i === 0 ? "start" : i === series.length - 1 ? "end" : "middle"}>
+                  {labelFor(s.day)}
+                </text>
+              ) : null
+            )}
+            {series.map((s, i) => (
+              <g key={"h" + i}>
+                {s.visitors > 0 && <circle cx={points[i][0]} cy={points[i][1]} r={3} />}
+                <circle cx={points[i][0]} cy={points[i][1]} r={12} className="hover-target">
+                  <title>
+                    {labelFor(s.day) + "." + s.day.slice(0, 4) + "\n" +
+                      "Visitors: " + s.visitors + "\n" +
+                      "Page views: " + s.views + "\n" +
+                      "Views per visit: " + s.viewsPerVisit.toFixed(2) + "\n" +
+                      "Bounce rate: " + s.bounceRate + "%\n" +
+                      "Visit duration: " + (s.duration ? fmtDuration(s.duration) : "-")}
+                  </title>
+                </circle>
+              </g>
             ))}
           </svg>
-          <p className="muted" style={{ display: "flex", justifyContent: "space-between", margin: "0.25rem 0 1.25rem" }}>
-            <span>{series.length ? labelFor(series[0].day) : ""}</span>
-            <span>peak {maxVisitors} visitors/day</span>
-            <span>{series.length ? labelFor(series[series.length - 1].day) : ""}</span>
+          <p className="muted" style={{ margin: "0.25rem 0 1.25rem" }}>
+            Peak {maxVisitors} visitors/day. Hover a point for that day's numbers.
           </p>
 
           <div className="form-row">
