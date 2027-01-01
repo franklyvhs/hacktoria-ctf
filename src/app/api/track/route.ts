@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { createHmac } from "crypto";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -36,12 +37,17 @@ export async function POST(request: NextRequest) {
     return new NextResponse(null, { status: 204 });
   }
 
-  let sid = request.cookies.get("ctf_sid")?.value;
-  let fresh = false;
-  if (!sid) {
-    sid = crypto.randomUUID();
-    fresh = true;
-  }
+  // Cookieless visitor id (Plausible-style): a salted hash of IP + UA +
+  // today's date, computed per request. Same visitor = same id within a
+  // day (uniques + bounce + duration still work); the hash rotates daily
+  // so nothing is trackable across days, and the raw IP is never stored.
+  const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+  const day = new Date().toISOString().slice(0, 10);
+  const salt = process.env.ANALYTICS_SALT ?? "hacktoria-analytics-salt";
+  const sid = createHmac("sha256", salt)
+    .update([ip, ua, day].join("|"))
+    .digest("hex")
+    .slice(0, 32);
 
   // Duration beacon: close out the view this session created earlier.
   const id = body.id != null ? String(body.id) : null;
@@ -98,14 +104,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ id: null, error: rpcError.message });
   }
 
-  const res = NextResponse.json({ id: viewId ?? null });
-  if (fresh) {
-    res.cookies.set("ctf_sid", sid, {
-      path: "/",
-      maxAge: 60 * 60 * 24 * 365,
-      sameSite: "lax",
-      httpOnly: true,
-    });
-  }
-  return res;
+  return NextResponse.json({ id: viewId ?? null });
 }
