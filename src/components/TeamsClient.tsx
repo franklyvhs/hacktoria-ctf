@@ -52,8 +52,7 @@ export default function TeamsClient() {
 
   return (
     <div className="card" style={{ maxWidth: "30rem", margin: "2rem auto" }}>
-      <p className="kicker">// Teams</p>
-      <h1>Teams</h1>
+      <h1 className="kicker">// Teams</h1>
       {checkedAuth && !userId ? (
         <p className="muted">
           You need to be logged in first.{" "}

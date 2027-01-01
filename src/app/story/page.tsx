@@ -8,8 +8,7 @@ export const metadata = {
 export default function StoryPage() {
   return (
     <>
-      <p className="kicker">// Story</p>
-      <h1>The Story</h1>
+      <h1 className="kicker">// Story</h1>
 
       <section className="card">
         <h2>SERPENT</h2>

@@ -23,8 +23,7 @@ export default async function EventPage({ params }: { params: { slug: string } }
 
   return (
     <>
-      <p className="kicker">// {event.name}</p>
-      <h1>{event.name}</h1>
+      <h1 className="kicker">// {event.name}</h1>
       <p className="muted">
         {new Date(event.starts_at).toLocaleString()} &mdash;{" "}
         {new Date(event.ends_at).toLocaleString()} &middot; {event.status}

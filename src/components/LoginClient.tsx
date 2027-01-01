@@ -29,8 +29,7 @@ export default function LoginClient() {
 
   return (
     <div className="card" style={{ maxWidth: "26rem", margin: "3rem auto" }}>
-      <p className="kicker">// Login</p>
-      <h1>Log in</h1>
+      <h1 className="kicker">// Login</h1>
       {sent ? (
         <>
           <p className="success">Check your inbox ({email}) and click the link we sent you.</p>
