@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     images: ["/brand/hacktoria-social.svg"],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     images: ["/brand/hacktoria-social.svg"],
   },
 };
