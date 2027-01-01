@@ -12,6 +12,8 @@ export type WriteUpRow = {
   grade: string | null;
   bonus_points: number;
   team_name: string | null;
+  squad_id: string | null;
+  squad_name: string | null;
 };
 
 type Props = {
@@ -42,7 +44,7 @@ export default function WriteupsTable({
     <table className="scoreboard">
       <thead>
         <tr>
-          <th>Team</th>
+          <th>Squad</th>
           {showEvent && <th>Event</th>}
           <th>Grade</th>
           <th className="cell-right">Score</th>
@@ -55,7 +57,12 @@ export default function WriteupsTable({
           return (
             <Fragment key={w.id}>
               <tr>
-                <td>{w.team_name ?? "Unknown"}</td>
+                <td>
+                  {w.squad_name ?? w.team_name ?? "Unknown"}
+                  {w.squad_name && w.team_name && (
+                    <span className="muted small"> ({w.team_name})</span>
+                  )}
+                </td>
                 {showEvent && <td>{eventNames?.[w.event_id] ?? ""}</td>}
                 <td>
                   {w.grade ? (

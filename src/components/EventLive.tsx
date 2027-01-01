@@ -101,7 +101,7 @@ export default function EventLive({
     setSubTeams(
       subs.map((s) => ({ id: s.id, name: s.name, team_id: s.team_id }))
     );
-    // Write-ups for this event: RLS shows team admins their own team's
+    // Write-ups for this event: RLS shows squad members their own squad's
     // write-up during the window, and everyone everything once finalized.
     const wRows: Row[] = [];
     if (event.status === "writeups" || event.status === "finalized") {
@@ -109,7 +109,6 @@ export default function EventLive({
       wRows.push(...((wRes.data ?? []) as unknown as Row[]));
     }
     setWriteups(wRows);
-    setMyWriteup(myTeamIdLocal ? (wRows.find((w) => w.team_id === myTeamIdLocal) ?? null) : null);
 
     const teamIds = Array.from(
       new Set([...subs.map((s) => s.team_id), ...wRows.map((w) => String(w.team_id))])
@@ -127,7 +126,13 @@ export default function EventLive({
         .select("sub_team_id")
         .eq("user_id", userId);
       const mine = (myRes.data ?? []) as unknown as Row[];
-      setMySubTeamId(mine.length ? mine[0].sub_team_id : null);
+      const mySquad = mine.length ? String(mine[0].sub_team_id) : null;
+      setMySubTeamId(mySquad);
+      setMyWriteup(
+        mySquad ? (wRows.find((w) => String(w.sub_team_id) === mySquad) ?? null) : null
+      );
+    } else {
+      setMySubTeamId(null);
     }
   }, [supabase, challenges, event.id, userId]);
 
@@ -235,10 +240,10 @@ export default function EventLive({
     return rows[0].team_id;
   }
 
-  // Submit or update the team's write-up for this event
-  // (team admins only, only during the write-ups window).
+  // Submit the squad's write-up for this event (any squad member, only
+  // during the write-ups window; locked at first submission).
   async function submitWriteup() {
-    if (!myTeamId) return;
+    if (!myTeamId || !mySubTeamId) return;
     const content = writeupDraft;
     if (!content.trim()) {
       setWriteupMsg("Write something before submitting.");
@@ -250,10 +255,11 @@ export default function EventLive({
         {
           event_id: event.id,
           team_id: myTeamId,
+          sub_team_id: mySubTeamId,
           content,
           file_path: (myWriteup?.file_path as string | null) ?? null,
         },
-        { onConflict: "event_id,team_id" }
+        { onConflict: "event_id,sub_team_id" }
       );
       if (error) {
         setWriteupMsg(error.message);
@@ -370,12 +376,12 @@ export default function EventLive({
             </p>
           ) : !myTeamId ? (
             <p className="muted">Join a team to submit a write-up.</p>
-          ) : !myTeamAdmin ? (
-            <p className="muted">Only team admins can submit the team write-up.</p>
+          ) : !mySubTeamId ? (
+            <p className="muted">Join a squad to submit your squad's write-up.</p>
           ) : myWriteup ? (
             <section className="card">
               <h3>
-                Team write-up{" "}
+                Squad write-up{" "}
                 <span className="solved-mark">&#10003; submitted</span>
               </h3>
               <p className="muted">
@@ -392,7 +398,7 @@ export default function EventLive({
             </section>
           ) : (
             <section className="card">
-              <h3>Team write-up</h3>
+              <h3>Squad write-up</h3>
               <WriteupEditor
                 value={writeupDraft}
                 onChange={setWriteupDraft}
@@ -416,7 +422,12 @@ export default function EventLive({
           {writeups.map((w) => {
             return (
               <section key={w.id} className="card">
-                <h3>{teamNames[String(w.team_id)] ?? "Team"}</h3>
+                <h3>
+                  {subTeamName(String(w.sub_team_id))}{" "}
+                  <span className="muted small">
+                    ({teamNames[String(w.team_id)] ?? "Team"})
+                  </span>
+                </h3>
                 {w.grade && (
                   <p>
                     <span className="solved-mark">

@@ -34,13 +34,14 @@ export default function AdminWriteups() {
         .order("starts_at", { ascending: false }),
       supabase
         .from("write_ups")
-        .select("id, team_id, event_id, content, file_path, grade, bonus_points, teams(name)"),
+        .select("id, team_id, event_id, content, file_path, grade, bonus_points, teams(name), squads(name)"),
     ]);
     setEvents((eventsRes.data as EventRow[]) ?? []);
     const rows = (writeupsRes.data ?? []) as Record<string, any>[];
     setWriteups(
       rows.map((r) => {
         const team = Array.isArray(r.teams) ? r.teams[0] : r.teams;
+        const squad = Array.isArray(r.squads) ? r.squads[0] : r.squads;
         return {
           id: r.id as string,
           team_id: r.team_id as string,
@@ -50,6 +51,8 @@ export default function AdminWriteups() {
           grade: r.grade as string | null,
           bonus_points: r.bonus_points as number,
           team_name: (team?.name as string) ?? null,
+          squad_id: (r.sub_team_id as string) ?? null,
+          squad_name: (squad?.name as string) ?? null,
         };
       })
     );
