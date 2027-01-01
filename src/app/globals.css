@@ -660,3 +660,19 @@ details.event-stats[open] > summary { margin-bottom: 0.75rem; }
 @media (max-width: 720px) {
   nav.site-nav > a.nav-social { border-bottom: none; padding: 0.6rem 0; }
 }
+
+/* ---------- events archive: blogroll rows, thumbnail left ---------- */
+.event-row { display: flex; gap: 1rem; align-items: flex-start; }
+.event-thumb {
+  width: 160px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  display: block;
+}
+.event-row-text { min-width: 0; }
+.event-row h2 { margin-top: 0; }
+@media (max-width: 720px) {
+  .event-thumb { width: 104px; }
+}

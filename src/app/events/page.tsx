@@ -21,10 +21,10 @@ export default async function EventsArchive() {
       </h1>
       <div className="events-list">
         {events?.map((e) => (
-          <div key={e.slug} className="card">
+          <div key={e.slug} className="card event-row">
             {e.image_path && (
               <img
-                className="event-image"
+                className="event-thumb"
                 src={supabase.storage
                   .from("event-images")
                   .getPublicUrl(e.image_path.replace(/\.webp$/, "-thumb.webp"))
@@ -33,12 +33,14 @@ export default async function EventsArchive() {
                 loading="lazy"
               />
             )}
-            <h2>
-              <Link href={`/events/${e.slug}`}>{e.name}</Link>
-            </h2>
-            <p className="muted event-meta">
-              {formatRange(e.starts_at, e.ends_at)} &middot; <EventStatus status={e.status} />
-            </p>
+            <div className="event-row-text">
+              <h2>
+                <Link href={`/events/${e.slug}`}>{e.name}</Link>
+              </h2>
+              <p className="muted event-meta">
+                {formatRange(e.starts_at, e.ends_at)} &middot; <EventStatus status={e.status} />
+              </p>
+            </div>
           </div>
         ))}
         {!events?.length && <p className="muted">No events yet. The first one is coming soon.</p>}
