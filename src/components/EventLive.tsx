@@ -48,6 +48,7 @@ export default function EventLive({
   const [teamNames, setTeamNames] = useState<Record<string, string>>({});
   const [mySubTeamId, setMySubTeamId] = useState<string | null>(null);
   const [myTeamId, setMyTeamId] = useState<string | null>(null);
+  const [myTeamAdmin, setMyTeamAdmin] = useState(false);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -66,18 +67,45 @@ export default function EventLive({
       .in("challenge_id", challenges.map((c) => c.id));
     setSolves((solvesRes.data as unknown as Solve[]) ?? []);
 
-    const subsRes = await supabase
-      .from("sub_teams")
-      .select("id, name, team_id, team:teams!inner(id, name)")
-      .eq("event_id", event.id);
+    // My team + admin flag.
+    let myTeamIdLocal: string | null = null;
+    let myTeamAdmin = false;
+    if (userId) {
+      const teamRes = await supabase
+        .from("team_members")
+        .select("team_id, role")
+        .eq("user_id", userId)
+        .limit(1);
+      const teamRows = (teamRes.data ?? []) as unknown as Row[];
+      myTeamIdLocal = teamRows.length ? teamRows[0].team_id : null;
+      myTeamAdmin = teamRows.length ? teamRows[0].role === "admin" : false;
+    }
+    setMyTeamId(myTeamIdLocal);
+    setMyTeamAdmin(myTeamAdmin);
+
+    // Squads are team-level: show the ones that already solved something here
+    // (scoreboard) plus my own team's squads (join picker).
+    const solvedIds = Array.from(
+      new Set(((solvesRes.data ?? []) as unknown as Solve[]).map((s) => s.sub_team_id))
+    );
+    const mySquadIds = myTeamIdLocal
+      ? (((
+          await supabase.from("squads").select("id").eq("team_id", myTeamIdLocal)
+        ).data ?? []) as unknown as Row[]).map((s) => s.id)
+      : [];
+    const allIds = Array.from(new Set([...solvedIds, ...mySquadIds]));
+    const subsRes = allIds.length
+      ? await supabase.from("squads").select("id, name, team_id").in("id", allIds)
+      : { data: [] as Row[] | null };
     const subs = ((subsRes.data ?? []) as unknown as Row[]);
     setSubTeams(
       subs.map((s) => ({ id: s.id, name: s.name, team_id: s.team_id }))
     );
+    const teamIds = Array.from(new Set(subs.map((s) => s.team_id)));
     const names: Record<string, string> = {};
-    for (const s of subs) {
-      const team = Array.isArray(s.team) ? s.team[0] : s.team;
-      if (team) names[s.team_id] = team.name;
+    if (teamIds.length) {
+      const teamsRes = await supabase.from("teams").select("id, name").in("id", teamIds);
+      for (const t of (teamsRes.data ?? []) as unknown as Row[]) names[t.id] = t.name;
     }
     setTeamNames(names);
 
@@ -92,19 +120,11 @@ export default function EventLive({
 
     if (userId) {
       const myRes = await supabase
-        .from("sub_team_members")
-        .select("sub_team_id, sub_teams!inner(event_id)")
-        .eq("user_id", userId)
-        .eq("sub_teams.event_id", event.id);
+        .from("squad_members")
+        .select("sub_team_id")
+        .eq("user_id", userId);
       const mine = (myRes.data ?? []) as unknown as Row[];
-      if (mine.length) setMySubTeamId(mine[0].sub_team_id);
-      const teamRes = await supabase
-        .from("team_members")
-        .select("team_id")
-        .eq("user_id", userId)
-        .limit(1);
-      const teamRows = (teamRes.data ?? []) as unknown as Row[];
-      setMyTeamId(teamRows.length ? teamRows[0].team_id : null);
+      setMySubTeamId(mine.length ? mine[0].sub_team_id : null);
     }
   }, [supabase, challenges, event.id, userId]);
 
@@ -124,7 +144,7 @@ export default function EventLive({
           if (payload.new) setSolves((prev) => [...prev, payload.new as Solve]);
         }
       )
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "sub_team_members" }, () => load())
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "squad_members" }, () => load())
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [supabase, event.id, challenges, load]);
@@ -178,7 +198,7 @@ export default function EventLive({
         ...f,
         [challengeId]:
           data.result === "CORRECT" ? "Correct! Nice work." :
-          data.result === "ALREADY_SOLVED" ? "Already solved by your sub-team." :
+          data.result === "ALREADY_SOLVED" ? "Already solved by your squad." :
           "Wrong answer, keep digging.",
       }));
       if (data.result === "CORRECT") load();
@@ -187,13 +207,12 @@ export default function EventLive({
     }
   }
 
-  async function pickSubTeam(subTeamId: string | null, name?: string) {
-    const { error } = subTeamId
-      ? await supabase.rpc("join_sub_team", { p_sub_team: subTeamId })
-      : await supabase.rpc("create_sub_team", {
-          p_event: event.id,
+  async function pickSubTeam(squadId: string | null, name?: string) {
+    const { error } = squadId
+      ? await supabase.rpc("join_squad", { p_squad: squadId })
+      : await supabase.rpc("create_squad", {
           p_team: await getMyTeamId(),
-          p_name: name || "Alpha",
+          p_name: name || "Squad",
         });
     if (error) { setFeedback((f) => ({ ...f, [pickerFor!]: error.message })); return; }
     const forChallenge = pickerFor;
@@ -312,7 +331,7 @@ export default function EventLive({
           <section key={c.id} className="card">
             <h3>
               {c.title} <span className="muted">{c.points} pts</span>{" "}
-              {solvedByUs && <span className="solved-mark">&#10003; solved by your sub-team</span>}
+              {solvedByUs && <span className="solved-mark">&#10003; solved by your squad</span>}
             </h3>
             <p style={{ whiteSpace: "pre-wrap" }}>{c.description}</p>
             {eventOpen && (
@@ -350,7 +369,7 @@ export default function EventLive({
         <>
           <h2>Write-ups</h2>
           <p className="muted">
-            Submit a write-up for each challenge your sub-team solved. Bonus points
+            Submit a write-up for each challenge your squad solved. Bonus points
             are awarded by Hacktoria staff after review.
           </p>
           {mySubTeamId ? (
@@ -397,7 +416,7 @@ export default function EventLive({
                 );
               })
           ) : (
-            <p className="muted">Only sub-teams that played this event can submit write-ups.</p>
+            <p className="muted">Only squads that played this event can submit write-ups.</p>
           )}
         </>
       )}
@@ -448,9 +467,9 @@ export default function EventLive({
           }}
         >
           <div className="card" style={{ width: "26rem" }}>
-            <h3>Which sub-team are you playing with?</h3>
+            <h3>Join a squad first before submitting an answer.</h3>
             {myTeamId === null ? (
-              <p className="muted">Join a team first, then pick a sub-team here.</p>
+              <p className="muted">Join a team first, then pick a squad here.</p>
             ) : (
               <>
                 {subTeams
@@ -458,19 +477,21 @@ export default function EventLive({
                   .map((s) => (
                     <button key={s.id} className="ghost" style={{ display: "block", margin: "0.5rem 0", width: "100%" }}
                       onClick={() => pickSubTeam(s.id)}>
-                      {subTeamName(s.id)}
+                      {s.name}
                     </button>
                   ))}
                 {!subTeams.some((s) => s.team_id === myTeamId) && (
-                  <p className="muted">No sub-teams from your team yet. Create one below.</p>
+                  <p className="muted">Your team has no squads yet.</p>
                 )}
               </>
             )}
-            <div style={{ display: "flex", gap: "0.5rem", marginTop: "1rem" }}>
-              <input placeholder="New sub-team name" value={newSubTeamName}
-                onChange={(e) => setNewSubTeamName(e.target.value)} />
-              <button onClick={() => pickSubTeam(null, newSubTeamName)}>Create</button>
-            </div>
+            {myTeamAdmin && (
+              <div style={{ display: "flex", gap: "0.5rem", marginTop: "1rem" }}>
+                <input placeholder="New squad name" value={newSubTeamName}
+                  onChange={(e) => setNewSubTeamName(e.target.value)} />
+                <button onClick={() => pickSubTeam(null, newSubTeamName)}>Create</button>
+              </div>
+            )}
           </div>
         </div>
       )}

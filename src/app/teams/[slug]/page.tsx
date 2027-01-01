@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import TeamManage from "@/components/TeamManage";
 import ChangeName from "@/components/ChangeName";
-import SubTeams from "@/components/SubTeams";
+import Squads from "@/components/Squads";
 
 export const dynamic = "force-dynamic";
 
@@ -119,7 +119,7 @@ export default async function TeamPage({ params }: { params: { slug: string } })
         </ul>
       </section>
 
-      {viewerIsMember && <SubTeams teamId={String(team.id)} />}
+      {viewerIsMember && <Squads teamId={String(team.id)} isAdmin={viewerIsAdmin} />}
 
       {viewerIsAdmin && (
         <TeamManage

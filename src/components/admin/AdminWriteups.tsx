@@ -39,7 +39,7 @@ export default function AdminWriteups() {
       supabase
         .from("write_ups")
         .select(
-          "id, sub_team_id, challenge_id, content, file_path, grade, bonus_points, sub_teams!inner(event_id, name, team:teams(name))"
+          "id, sub_team_id, challenge_id, content, file_path, grade, bonus_points, squads!inner(name, team:teams(name)), challenges!inner(event_id)"
         ),
     ]);
     setEvents((eventsRes.data as EventRow[]) ?? []);
@@ -47,7 +47,8 @@ export default function AdminWriteups() {
     const rows = (writeupsRes.data ?? []) as Record<string, any>[];
     setWriteups(
       rows.map((r) => {
-        const sub = Array.isArray(r.sub_teams) ? r.sub_teams[0] : r.sub_teams;
+        const sub = Array.isArray(r.squads) ? r.squads[0] : r.squads;
+        const ch = Array.isArray(r.challenges) ? r.challenges[0] : r.challenges;
         const team = sub?.team && (Array.isArray(sub.team) ? sub.team[0] : sub.team);
         return {
           id: r.id as string,
@@ -57,7 +58,7 @@ export default function AdminWriteups() {
           file_path: r.file_path as string | null,
           grade: r.grade as string | null,
           bonus_points: r.bonus_points as number,
-          event_id: (sub?.event_id as string) ?? "",
+          event_id: (ch?.event_id as string) ?? "",
           sub_team_name: sub?.name ?? "Unknown",
           team_name: (team?.name as string) ?? null,
         };
