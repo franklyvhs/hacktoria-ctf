@@ -4,7 +4,20 @@
  * rather than trusting the server locale or timezone.
  */
 
-/** Finnish-style date + 24h time, e.g. "05.01.2027 - 18:00". */
+/**
+ * Zone abbreviation for Europe/Helsinki at the given instant:
+ * "EET" (UTC+2, winter) or "EEST" (UTC+3, summer).
+ */
+function helsinkiZone(iso: string): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Helsinki",
+    timeZoneName: "shortOffset",
+  }).formatToParts(new Date(iso));
+  const tz = parts.find((p) => p.type === "timeZoneName")?.value ?? "";
+  return tz.endsWith("+3") ? "EEST" : "EET";
+}
+
+/** Finnish-style date + 24h time, e.g. "05.01.2027 - 18:00 EET". */
 export function formatDayTime(iso: string): string {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Helsinki",
@@ -16,7 +29,19 @@ export function formatDayTime(iso: string): string {
     hour12: false,
   }).formatToParts(new Date(iso));
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
-  return get("day") + "." + get("month") + "." + get("year") + " - " + get("hour") + ":" + get("minute");
+  return (
+    get("day") +
+    "." +
+    get("month") +
+    "." +
+    get("year") +
+    " - " +
+    get("hour") +
+    ":" +
+    get("minute") +
+    " " +
+    helsinkiZone(iso)
+  );
 }
 
 /** Finnish-style date only, e.g. "05.01.2027". */
