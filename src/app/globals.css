@@ -301,6 +301,7 @@ table.scoreboard td.score-points {
   font-size: 1.1rem; font-family: var(--font-heading), "Chakra Petch", sans-serif;
 }
 .cell-right { text-align: right; }
+table.scoreboard th.cell-right { text-align: right; }
 .score-team-id { display: inline-flex; align-items: center; gap: 0.75rem; }
 
 /* ---------- teams directory: your team ---------- */

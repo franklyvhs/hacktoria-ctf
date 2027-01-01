@@ -39,6 +39,15 @@ export default function TeamManage({ team }: { team: Team }) {
     report("success", "Bio saved.");
   }
 
+  async function copyInvite() {
+    try {
+      await navigator.clipboard.writeText(invite);
+      report("success", "Invite code copied.");
+    } catch {
+      report("error", "Could not copy; select the code and copy manually.");
+    }
+  }
+
   async function rotateInvite() {
     const { data, error } = await supabase.rpc("rotate_team_invite_code", {
       p_team: team.id,
@@ -119,6 +128,7 @@ export default function TeamManage({ team }: { team: Team }) {
       <section className="card">
       <p>
         Invite code: <code>{invite}</code>{" "}
+        <button className="ghost" onClick={copyInvite}>Copy</button>
         <button className="ghost" onClick={rotateInvite}>Rotate</button>
       </p>
       <div className="sub-section">
