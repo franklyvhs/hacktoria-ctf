@@ -42,7 +42,7 @@ export default function NavAuth() {
     return (
       <>
         <Link href="/login" className="nav-btn">Login</Link>
-        <Link href="/teams" className="nav-btn nav-btn-ghost">Register</Link>
+        <Link href="/teams" className="nav-btn-ghost">Register</Link>
       </>
     );
   }

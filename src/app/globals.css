@@ -65,6 +65,7 @@ nav a:hover { color: var(--accent-hover); }
 .nav-btn, .nav-btn-ghost {
   display: inline-block;
   padding: 0.35rem 1rem;
+  border: 2px solid var(--brand);
   font-weight: 700;
   text-decoration: none;
   font-family: var(--font-heading), "Chakra Petch", sans-serif;
@@ -77,7 +78,7 @@ nav a:hover { color: var(--accent-hover); }
   background: var(--brand-dark); color: #ffffff;
   box-shadow: 0 0 14px rgba(128, 79, 255, 0.45);
 }
-.nav-btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.nav-btn-ghost { background: transparent; color: var(--brand); }
 .nav-btn-ghost:hover {
   color: var(--accent); border-color: var(--accent);
   box-shadow: 0 0 18px rgba(0, 255, 255, 0.15);
@@ -191,13 +192,13 @@ a:hover { color: var(--accent-hover); }
   font-family: var(--font-heading), "Chakra Petch", sans-serif;
   letter-spacing: 0.04em;
 }
-.btn-large { background: var(--brand); color: #ffffff; border: 1px solid var(--brand); }
+.btn-large { background: var(--brand); color: #ffffff; border: 2px solid var(--brand); }
 .btn-large:hover {
   background: var(--brand-dark); color: #ffffff;
   box-shadow: 0 0 18px rgba(128, 79, 255, 0.45);
 }
 .btn-ghost-large {
-  color: var(--text); border: 1px solid var(--border); background: transparent;
+  color: var(--brand); border: 2px solid var(--brand); background: transparent;
 }
 .btn-ghost-large:hover {
   border-color: var(--accent); color: var(--accent);
