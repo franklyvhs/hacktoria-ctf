@@ -25,6 +25,17 @@ export async function POST(request: NextRequest) {
 
   const supabase = createClient();
 
+  // Bots and scanner noise never reach the numbers: known crawler
+  // user-agents and obvious probe paths are skipped entirely.
+  const ua = request.headers.get("user-agent") ?? "";
+  const BOT_UA =
+    /bot|crawl|spider|slurp|bingpreview|headless|curl|wget|python-requests|go-http-client|uptime|monitor|lighthouse|semrush|ahrefs|mj12/i;
+  const JUNK_PATH =
+    /\.(php|env|git|asp|aspx|jsp|sql)$|/(wp-(admin|login|content|includes)|administrator|phpmyadmin|xmlrpc\.php|vendor|\.git)/i;
+  if (BOT_UA.test(ua) || JUNK_PATH.test(path)) {
+    return new NextResponse(null, { status: 204 });
+  }
+
   let sid = request.cookies.get("ctf_sid")?.value;
   let fresh = false;
   if (!sid) {
@@ -33,7 +44,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Duration beacon: close out the view this session created earlier.
-  const id = typeof body.id === "string" ? body.id : null;
+  const id = body.id != null ? String(body.id) : null;
   const duration = Number(body.durationSeconds);
   if (id && duration >= 1 && duration <= 6 * 60 * 60) {
     const { error: durError } = await supabase.rpc("finish_page_view", {
@@ -57,7 +68,6 @@ export async function POST(request: NextRequest) {
   }
 
   const country = request.headers.get("x-vercel-ip-country")?.slice(0, 8) ?? null;
-  const ua = request.headers.get("user-agent") ?? "";
   const device = /mobile|android|iphone/i.test(ua)
     ? "mobile"
     : /ipad|tablet/i.test(ua)
