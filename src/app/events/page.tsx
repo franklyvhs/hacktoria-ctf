@@ -10,7 +10,6 @@ export default async function EventsArchive() {
   const { data: events } = await supabase
     .from("events")
     .select("slug, name, starts_at, ends_at, status")
-    .neq("status", "draft")
     .order("starts_at", { ascending: false });
 
   return (

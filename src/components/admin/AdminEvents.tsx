@@ -439,7 +439,11 @@ export default function AdminEvents() {
           <section className="card">
             <h3>Run this event</h3>
             <div className="status-progress">
-              <EventStatus status={ev.status} />
+              <span
+                className={"prog-step step-draft" + (ev.status === "draft" ? " is-now" : "")}
+              >
+                upcoming
+              </span>
               <span className="prog-arrow">{"\u2192"}</span>
               <button
                 className="prog-live"

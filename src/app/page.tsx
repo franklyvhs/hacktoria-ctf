@@ -36,19 +36,20 @@ export default async function Home() {
     .order("starts_at", { ascending: true })
     .limit(1);
 
-  let eventLine: ReactNode = null;
+  const eventLines: ReactNode[] = [];
   if (ongoing && ongoing.length > 0) {
     const ev = ongoing[0];
-    eventLine = (
-      <p className="hero-event hero-event-live">
+    eventLines.push(
+      <p key="live" className="hero-event hero-event-live">
         <span className="status-dot" aria-hidden="true" />
         CTF Event Live Now: <Link href={`/events/${ev.slug}`}>{ev.name}</Link>
       </p>
     );
-  } else if (upcoming && upcoming.length > 0) {
+  }
+  if (upcoming && upcoming.length > 0) {
     const ev = upcoming[0];
-    eventLine = (
-      <p className="hero-event hero-event-upcoming">
+    eventLines.push(
+      <p key="upcoming" className="hero-event hero-event-upcoming">
         <span className="status-dot" aria-hidden="true" />
         Upcoming Event, {formatDayTime(ev.starts_at)}:{" "}
         <Link href={`/events/${ev.slug}`}>{ev.name}</Link>
@@ -61,7 +62,7 @@ export default async function Home() {
       <section className="hero">
         <h1>Story Driven OSINT<br />Capture The Flag Events</h1>
         <p className="muted hero-sub">{subText}</p>
-        {eventLine}
+        {eventLines}
         <HeroActions />
       </section>
     </div>

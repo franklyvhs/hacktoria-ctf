@@ -12,7 +12,6 @@ export default async function EventPage({ params }: { params: { slug: string } }
     .from("events")
     .select("*")
     .eq("slug", params.slug)
-    .neq("status", "draft")
     .single();
   if (!event) notFound();
 
@@ -48,11 +47,19 @@ export default async function EventPage({ params }: { params: { slug: string } }
           </section>
         </>
       )}
-      <EventLive
-        event={event}
-        challenges={challenges ?? []}
-        userId={user?.id ?? null}
-      />
+      {event.status === "draft" ? (
+        <section className="card">
+          <p className="muted">
+            This event has not started yet. Challenges unlock when the event goes live.
+          </p>
+        </section>
+      ) : (
+        <EventLive
+          event={event}
+          challenges={challenges ?? []}
+          userId={user?.id ?? null}
+        />
+      )}
     </>
   );
 }
