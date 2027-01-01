@@ -64,7 +64,11 @@ nav {
 }
 nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
 nav a:hover { color: var(--accent-hover); }
-.nav-button { font-size: 0.9rem; padding: 0.2rem 0.6rem; }
+.nav-auth-logout {
+  font-size: 0.9rem;
+  padding: 0.35rem 1rem;
+  cursor: pointer;
+}
 .nav-btn, .nav-btn-ghost {
   display: inline-block;
   padding: 0.35rem 1rem;
