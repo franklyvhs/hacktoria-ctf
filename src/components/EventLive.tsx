@@ -55,10 +55,11 @@ export default function EventLive({
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   const [newSubTeamName, setNewSubTeamName] = useState("");
   const [writeups, setWriteups] = useState<Row[]>([]);
-  const [writeupDraft, setWriteupDraft] = useState<Record<string, string>>({});
-  const [writeupFile, setWriteupFile] = useState<Record<string, File | undefined>>({});
-  const [writeupMsg, setWriteupMsg] = useState<Record<string, string>>({});
-  const [writeupBusy, setWriteupBusy] = useState<string | null>(null);
+  const [myWriteup, setMyWriteup] = useState<Row | null>(null);
+  const [writeupDraft, setWriteupDraft] = useState("");
+  const [writeupFile, setWriteupFile] = useState<File | undefined>(undefined);
+  const [writeupMsg, setWriteupMsg] = useState("");
+  const [writeupBusy, setWriteupBusy] = useState(false);
 
   const load = useCallback(async () => {
     const solvesRes = await supabase
@@ -101,22 +102,25 @@ export default function EventLive({
     setSubTeams(
       subs.map((s) => ({ id: s.id, name: s.name, team_id: s.team_id }))
     );
-    const teamIds = Array.from(new Set(subs.map((s) => s.team_id)));
+    // Write-ups for this event: RLS shows team admins their own team's
+    // write-up during the window, and everyone everything once finalized.
+    const wRows: Row[] = [];
+    if (event.status === "writeups" || event.status === "finalized") {
+      const wRes = await supabase.from("write_ups").select("*").eq("event_id", event.id);
+      wRows.push(...((wRes.data ?? []) as unknown as Row[]));
+    }
+    setWriteups(wRows);
+    setMyWriteup(myTeamIdLocal ? (wRows.find((w) => w.team_id === myTeamIdLocal) ?? null) : null);
+
+    const teamIds = Array.from(
+      new Set([...subs.map((s) => s.team_id), ...wRows.map((w) => String(w.team_id))])
+    );
     const names: Record<string, string> = {};
     if (teamIds.length) {
       const teamsRes = await supabase.from("teams").select("id, name").in("id", teamIds);
       for (const t of (teamsRes.data ?? []) as unknown as Row[]) names[t.id] = t.name;
     }
     setTeamNames(names);
-
-    // Write-ups: own (or all, once finalized) for this event.
-    const subIds = subs.map((s) => s.id);
-    if (subIds.length && (event.status === "writeups" || event.status === "finalized")) {
-      const wRes = await supabase.from("write_ups").select("*").in("sub_team_id", subIds);
-      setWriteups((wRes.data ?? []) as unknown as Row[]);
-    } else {
-      setWriteups([]);
-    }
 
     if (userId) {
       const myRes = await supabase
@@ -232,49 +236,47 @@ export default function EventLive({
     return rows[0].team_id;
   }
 
-  // Submit or update a write-up for one challenge (only during the write-ups window).
-  async function submitWriteup(challengeId: string) {
-    if (!mySubTeamId) return;
-    const content = writeupDraft[challengeId] ?? "";
-    const file = writeupFile[challengeId];
+  // Submit or update the team's write-up for this event
+  // (team admins only, only during the write-ups window).
+  async function submitWriteup() {
+    if (!myTeamId) return;
+    const content = writeupDraft;
+    const file = writeupFile;
     if (!content.trim() && !file) {
-      setWriteupMsg((m) => ({ ...m, [challengeId]: "Write something or attach a file." }));
+      setWriteupMsg("Write something or attach a file.");
       return;
     }
-    setWriteupBusy(challengeId);
+    setWriteupBusy(true);
     try {
       let filePath: string | null = null;
       if (file) {
-        filePath = `${event.id}/${mySubTeamId}/${challengeId}/${file.name.replace(/[^\w.\-() ]+/g, "_")}`;
+        filePath = `${event.id}/${myTeamId}/${file.name.replace(/[^\w.\-() ]+/g, "_")}`;
         const { error: upErr } = await supabase.storage
           .from("writeups")
           .upload(filePath, file, { upsert: true });
         if (upErr) {
-          setWriteupMsg((m) => ({ ...m, [challengeId]: upErr.message }));
+          setWriteupMsg(upErr.message);
           return;
         }
       }
-      const existing = writeups.find(
-        (w) => w.challenge_id === challengeId && w.sub_team_id === mySubTeamId
-      );
       const { error } = await supabase.from("write_ups").upsert(
         {
-          sub_team_id: mySubTeamId,
-          challenge_id: challengeId,
+          event_id: event.id,
+          team_id: myTeamId,
           content,
-          file_path: filePath ?? (existing?.file_path as string | null) ?? null,
+          file_path: filePath ?? (myWriteup?.file_path as string | null) ?? null,
         },
-        { onConflict: "sub_team_id,challenge_id" }
+        { onConflict: "event_id,team_id" }
       );
       if (error) {
-        setWriteupMsg((m) => ({ ...m, [challengeId]: error.message }));
+        setWriteupMsg(error.message);
         return;
       }
-      setWriteupMsg((m) => ({ ...m, [challengeId]: "Write-up saved." }));
-      setWriteupFile((f) => ({ ...f, [challengeId]: undefined }));
+      setWriteupMsg("Write-up saved.");
+      setWriteupFile(undefined);
       load();
     } finally {
-      setWriteupBusy(null);
+      setWriteupBusy(false);
     }
   }
 
@@ -367,56 +369,46 @@ export default function EventLive({
 
       {event.status === "writeups" && (
         <>
-          <h2>Write-ups</h2>
+          <h2>Write-up</h2>
           <p className="muted">
-            Submit a write-up for each challenge your squad solved. Bonus points
-            are awarded by Hacktoria staff after review.
+            One write-up per team for the whole event, submitted by a team
+            admin. Bonus points are awarded by Hacktoria staff after review.
           </p>
-          {mySubTeamId ? (
-            challenges
-              .filter((c) => mySolves.has(c.id))
-              .map((c) => {
-                const existing = writeups.find(
-                  (w) => w.challenge_id === c.id && w.sub_team_id === mySubTeamId
-                );
-                return (
-                  <section key={c.id} className="card">
-                    <h3>
-                      {c.title}{" "}
-                      {existing && (
-                        <span className="solved-mark">&#10003; submitted</span>
-                      )}
-                    </h3>
-                    <WriteupEditor
-                      value={writeupDraft[c.id] ?? (existing?.content as string) ?? ""}
-                      onChange={(v) => setWriteupDraft((d) => ({ ...d, [c.id]: v }))}
-                      uploadPath={`${event.id}/${mySubTeamId}/${c.id}`}
-                    />
-                    <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem", alignItems: "center" }}>
-                      <input
-                        type="file"
-                        onChange={(e) =>
-                          setWriteupFile((f) => ({ ...f, [c.id]: e.target.files?.[0] }))
-                        }
-                      />
-                      <button
-                        disabled={writeupBusy === c.id}
-                        onClick={() => submitWriteup(c.id)}
-                      >
-                        {existing ? "Update write-up" : "Submit write-up"}
-                      </button>
-                    </div>
-                    {writeupMsg[c.id] && <p className="muted">{writeupMsg[c.id]}</p>}
-                    {existing?.file_path && (
-                      <p className="muted">
-                        Attachment on file: {String(existing.file_path).split("/").pop()}
-                      </p>
-                    )}
-                  </section>
-                );
-              })
+          {!userId ? (
+            <p className="muted">
+              <a href="/login">Log in</a> to write your team's write-up.
+            </p>
+          ) : !myTeamId ? (
+            <p className="muted">Join a team to submit a write-up.</p>
+          ) : !myTeamAdmin ? (
+            <p className="muted">Only team admins can submit the team write-up.</p>
           ) : (
-            <p className="muted">Only squads that played this event can submit write-ups.</p>
+            <section className="card">
+              <h3>
+                Team write-up{" "}
+                {myWriteup && <span className="solved-mark">&#10003; submitted</span>}
+              </h3>
+              <WriteupEditor
+                value={writeupDraft || (myWriteup?.content as string) || ""}
+                onChange={setWriteupDraft}
+                uploadPath={`${event.id}/${myTeamId}`}
+              />
+              <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem", alignItems: "center" }}>
+                <input
+                  type="file"
+                  onChange={(e) => setWriteupFile(e.target.files?.[0])}
+                />
+                <button disabled={writeupBusy} onClick={submitWriteup}>
+                  {myWriteup ? "Update write-up" : "Submit write-up"}
+                </button>
+              </div>
+              {writeupMsg && <p className="muted">{writeupMsg}</p>}
+              {myWriteup?.file_path && (
+                <p className="muted">
+                  Attachment on file: {String(myWriteup.file_path).split("/").pop()}
+                </p>
+              )}
+            </section>
           )}
         </>
       )}
@@ -425,15 +417,9 @@ export default function EventLive({
         <>
           <h2>Write-ups</h2>
           {writeups.map((w) => {
-            const challenge = challenges.find((c) => c.id === w.challenge_id);
             return (
               <section key={w.id} className="card">
-                <h3>
-                  {challenge?.title ?? "Challenge"}{" "}
-                  <span className="muted">
-                    by {subTeamName(String(w.sub_team_id))}
-                  </span>
-                </h3>
+                <h3>{teamNames[String(w.team_id)] ?? "Team"}</h3>
                 {w.grade && (
                   <p>
                     <span className="solved-mark">

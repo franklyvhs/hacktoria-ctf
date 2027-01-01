@@ -21,7 +21,7 @@ export default function WriteupEditor({
 }: {
   value: string;
   onChange: (v: string) => void;
-  /** Storage folder for image uploads: {event_id}/{sub_team_id}/{challenge_id} */
+  /** Storage folder for image uploads: {event_id}/{team_id} */
   uploadPath: string;
   rows?: number;
 }) {
