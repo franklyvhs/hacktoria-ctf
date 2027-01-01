@@ -28,7 +28,7 @@ export default function LoginClient() {
   }
 
   return (
-    <div className="card" style={{ maxWidth: "26rem", margin: "3rem auto" }}>
+    <div className="card" style={{ maxWidth: "32rem", margin: "3rem auto" }}>
       <h1 className="kicker">// Login / Register</h1>
       {sent ? (
         <>
@@ -56,7 +56,7 @@ export default function LoginClient() {
             For good operational security (OpSec), use services like Proton
             Mail to generate a unique alias for each service you register.
           </p>
-          <form onSubmit={handle}>
+          <form onSubmit={handle} style={{ marginTop: "1.5rem" }}>
             <input
               type="email" placeholder="Email" value={email} required
               style={{ marginBottom: "1rem" }}

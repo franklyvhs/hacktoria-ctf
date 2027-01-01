@@ -51,7 +51,7 @@ export default function TeamsClient() {
   }
 
   return (
-    <div className="card" style={{ maxWidth: "30rem", margin: "2rem auto" }}>
+    <div className="card" style={{ maxWidth: "32rem", margin: "2rem auto" }}>
       <h1 className="kicker">// Teams</h1>
       {checkedAuth && !userId ? (
         <p className="muted">
