@@ -18,6 +18,19 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Hacktoria CTF",
   description: "Story driven OSINT Capture the Flag events by Hacktoria.",
+  icons: {
+    icon: "/brand/hacktoria-favicon.svg",
+    apple: "/brand/hacktoria-social.svg",
+  },
+  openGraph: {
+    title: "Hacktoria CTF",
+    description: "Story driven OSINT Capture the Flag events by Hacktoria.",
+    images: ["/brand/hacktoria-social.svg"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/brand/hacktoria-social.svg"],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -25,7 +38,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${chakraPetch.variable} ${jetbrainsMono.variable}`}>
       <body>
         <header className="site-header">
-          <Link href="/" className="brand">HACKTORIA <span>CTF</span></Link>
+          <Link href="/" className="brand" aria-label="Hacktoria CTF home">
+            <img src="/brand/hacktoria-long.svg" alt="Hacktoria CTF" className="brand-logo" />
+          </Link>
           <nav>
             <Link href="/events">Events</Link>
             <Link href="/teams">Teams</Link>
