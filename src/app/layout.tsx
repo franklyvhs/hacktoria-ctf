@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Chakra_Petch, JetBrains_Mono } from "next/font/google";
-import NavAuth from "@/components/NavAuth";
+import SiteNav from "@/components/SiteNav";
 import Analytics from "@/components/Analytics";
 import "./globals.css";
 
@@ -44,15 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="brand" aria-label="Hacktoria CTF home">
               <img src="/brand/hacktoria-long.svg" alt="Hacktoria CTF" className="brand-logo" />
             </Link>
-            <nav>
-              <Link href="/events">Events</Link>
-              <Link href="/teams">Teams</Link>
-              <Link href="/scoreboard">Scoreboard</Link>
-              <Link href="/story">Story</Link>
-              <Link href="/write-ups">Write-ups</Link>
-              <Link href="/faq">FAQ</Link>
-              <NavAuth />
-            </nav>
+            <SiteNav />
           </div>
         </header>
         <main className="wrap">{children}</main>
