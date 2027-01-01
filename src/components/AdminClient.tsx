@@ -79,8 +79,9 @@ export default function AdminClient() {
       supabase.from("challenges").select("id, event_id, title, description, points, published").order("created_at"),
       supabase
         .from("write_ups")
-        .select("id, sub_team_id, challenge_id, content, file_path, grade, bonus_points, sub_teams!inner(event_id, name, team:teams(name))"),        supabase.from("site_content").select("key, content"),
-   ]);
+        .select("id, sub_team_id, challenge_id, content, file_path, grade, bonus_points, sub_teams!inner(event_id, name, team:teams(name))"),
+      supabase.from("site_content").select("key, content"),
+    ]);
     setEvents((eventsRes.data as unknown as Event[]) ?? []);
     setChallenges((challengesRes.data as unknown as Challenge[]) ?? []);
     const rows = ((writeupsRes.data ?? []) as unknown as Record<string, any>[]);
@@ -114,7 +115,8 @@ export default function AdminClient() {
   async function call(body: Record<string, unknown>, successText = "Saved") {
     const res = await fetch("/api/admin", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },      body: JSON.stringify(body),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
     });
     const data = await res.json();
     setMessageOk(!data.error);
@@ -179,13 +181,13 @@ export default function AdminClient() {
     call({ action: "update_challenge", challenge_id: c.id, ...edit }, "Challenge updated");
   }
 
-  async function downloadWriteup(w* WriteUp) {
+  async function downloadWriteup(w: WriteUp) {
     if (!w.file_path) return;
     const { data } = await supabase.storage.from("writeups").createSignedUrl(w.file_path, 3600);
     if (data) window.open(data.signedUrl, "_blank", "noopener");
   }
 
-  const eventChallenges = challenges.filter(c) => c.event_id === challengeEventId);
+  const eventChallenges = challenges.filter((c) => c.event_id === challengeEventId);
   const challengeEvent = events.find((e) => e.id === challengeEventId);
   const ungraded = writeups.filter((w) => !w.grade).length;
 
@@ -199,13 +201,14 @@ export default function AdminClient() {
         admin
       </h1>
 
-      {message && <p className={messageO?  "success" : "error"}>{message}</p>}
+      {message && <p className={messageOk ? "success" : "error"}>{message}</p>}
 
       <h2>{editingId ? `Edit event: ${eventForm.name || "(unnamed)"}` : "New event"}</h2>
-      <section className="card">        {editingId && (
+      <section className="card">
+        {editingId && (
           <p className="muted">
             Editing an existing event.{" "}
-            <button className="ghost" onClick={startCreate}>Start a new event instead</button>
+            <button className="ghost" onClick={startCreate}>Start a new event instead</button>
           </p>
         )}
         <div className="form-row">
@@ -266,7 +269,8 @@ export default function AdminClient() {
       <h2>Challenges{challengeEvent ? `: ${challengeEvent.name}` : ""}</h2>
       <section className="card">
         <select value={challengeEventId} onChange={(e) => setChallengeEventId(e.target.value)}>
-          <option value="">Select event</option>          {events.map(e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+          <option value="">Select event</option>
+          {events.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
         </select>
 
         {challengeEventId && (
@@ -278,8 +282,9 @@ export default function AdminClient() {
               onChange={(e) => setNewChallenge({ ...newChallenge, description: e.target.value })} />
             <div className="form-row">
               <input type="number" placeholder="Points" value={newChallenge.points}
-                onChange={(e) => setNewChallenge({ ...newChallenge, points: Number(e.target.value) })} />              <input placeholder="Answer (stored as HMAC hash, never shown again)" value={newChallenge.answer}
-                  onChange={(e) => setNewChallenge({ ...newChallenge, answer: e.target.value })} />
+                onChange={(e) => setNewChallenge({ ...newChallenge, points: Number(e.target.value) })} />
+              <input placeholder="Answer (stored as HMAC hash, never shown again)" value={newChallenge.answer}
+                onChange={(e) => setNewChallenge({ ...newChallenge, answer: e.target.value })} />
               <button onClick={() => {
                 if (!newChallenge.title || !newChallenge.answer) {
                   flash("Title and answer are required.", false);
@@ -299,15 +304,15 @@ export default function AdminClient() {
                     <>
                       <div className="form-row">
                         <input value={edit.title}
-                           onChange={(e) => setChallengeEdit(c.id, { title: e.target.value })} />
+                          onChange={(e) => setChallengeEdit(c.id, { title: e.target.value })} />
                         <input type="number" style={{ width: "6rem" }} value={edit.points}
-                           onChange={(e) => setChallengeEdit(c.id, { points: Number(e.target.value) })} />
+                          onChange={(e) => setChallengeEdit(c.id, { points: Number(e.target.value) })} />
                       </div>
                       <textarea placeholder="Description" rows={3} value={edit.description}
-                         onChange={(e) => setChallengeEdit(c.id, { description: e.target.value })} />
+                        onChange={(e) => setChallengeEdit(c.id, { description: e.target.value })} />
                       <div className="form-row">
                         <input placeholder="New answer (leave blank to keep the old one)" value={edit.answer}
-                           onChange={(e) => setChallengeEdit(c.id, { answer: e.target.value })} />
+                          onChange={(e) => setChallengeEdit(c.id, { answer: e.target.value })} />
                         <button className="ghost" onClick={() => saveChallenge(c)}>Save</button>
                         <button className="ghost" onClick={() => call({ action: "update_challenge", challenge_id: c.id, published: !c.published }, c.published ? "Challenge unpublished" : "Challenge published")}>
                           {c.published ? "Unpublish" : "Publish"}
@@ -320,7 +325,7 @@ export default function AdminClient() {
                         </button>
                       </div>
                     </>
-                 ) : (
+                  ) : (
                     <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
                       <strong style={{ flex: "1 1 10rem" }}>{c.title}</strong>
                       <span className="muted">
@@ -328,17 +333,19 @@ export default function AdminClient() {
                       </span>
                       <button className="ghost" onClick={() => editChallenge(c)}>Edit</button>
                     </div>
-                 )}
+                  )}
                 </div>
-              )}
-            {eventChallenges.length && <p className="muted">No challenges yet for this event.</p>}
+              );
+            })}
+            {!eventChallenges.length && <p className="muted">No challenges yet for this event.</p>}
           </>
         )}
       </section>
 
       <h2>Content pages</h2>
       <section className="card">
-        <select value={contentKey} onChange={(e) => setContentKey(e.target.value as ContentKey)}>          {(Object.keys(DEFAULT_CONTENT) as ContentKey[]).map((k) => (
+        <select value={contentKey} onChange={(e) => setContentKey(e.target.value as ContentKey)}>
+          {(Object.keys(DEFAULT_CONTENT) as ContentKey[]).map((k) => (
             <option key={k} value={k}>{DEFAULT_CONTENT[k].label}</option>
           ))}
         </select>
@@ -359,7 +366,8 @@ export default function AdminClient() {
       </section>
 
       <h2>Write-up review{ungraded ? ` (${ungraded} waiting)` : ""}</h2>
-      <section className="card">        {writeups.map((w) => {
+      <section className="card">
+        {writeups.map((w) => {
           const ev = events.find((e) => e.id === w.event_id);
           const bonuses = {
             okay: ev?.writeup_bonus_okay ?? 25,
@@ -369,12 +377,13 @@ export default function AdminClient() {
           return (
             <div key={w.id} style={{ marginBottom: "1.5rem" }}>
               <strong>
-                {w.team_name ? `${w.team_name} / ` : ".}w.sub_team_name}
+                {w.team_name ? `${w.team_name} / ` : ""}{w.sub_team_name}
               </strong>{" "}
-              <span className="muted">challenge {w.challenge_id.slice(0, 8)}&hellip;</span>              {w.grade && (
+              <span className="muted">challenge {w.challenge_id.slice(0, 8)}&hellip;</span>
+              {w.grade && (
                 <span className="muted"> &middot; graded: {w.grade} (+{w.bonus_points})</span>
               )}
-               {w.content && (
+              {w.content && (
                 <p style={{ whiteSpace: "pre-wrap", maxHeight: "8rem", overflow: "auto" }}>
                   {w.content}
                 </p>
@@ -382,7 +391,8 @@ export default function AdminClient() {
               {w.file_path && (
                 <button className="ghost" onClick={() => downloadWriteup(w)}>
                   Attachment
-                </button>              )}
+                </button>
+              )}
               <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.25rem" }}>
                 <button className="ghost" onClick={() => call({ action: "grade_writeup", writeup_id: w.id, sub_team_id: w.sub_team_id, grade: "okay", bonus: bonuses.okay }, "Graded okay")}>Okay ({bonuses.okay})</button>
                 <button className="ghost" onClick={() => call({ action: "grade_writeup", writeup_id: w.id, sub_team_id: w.sub_team_id, grade: "decent", bonus: bonuses.decent }, "Graded decent")}>Decent ({bonuses.decent})</button>
@@ -391,7 +401,8 @@ export default function AdminClient() {
             </div>
           );
         })}
-        {!writeups.length && <p className="muted">No write-ups yet.</p>}      </section>
+        {!writeups.length && <p className="muted">No write-ups yet.</p>}
+      </section>
     </>
   );
 }
