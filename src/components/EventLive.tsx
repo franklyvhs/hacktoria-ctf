@@ -57,7 +57,6 @@ export default function EventLive({
   const [writeups, setWriteups] = useState<Row[]>([]);
   const [myWriteup, setMyWriteup] = useState<Row | null>(null);
   const [writeupDraft, setWriteupDraft] = useState("");
-  const [writeupFile, setWriteupFile] = useState<File | undefined>(undefined);
   const [writeupMsg, setWriteupMsg] = useState("");
   const [writeupBusy, setWriteupBusy] = useState(false);
 
@@ -241,30 +240,18 @@ export default function EventLive({
   async function submitWriteup() {
     if (!myTeamId) return;
     const content = writeupDraft;
-    const file = writeupFile;
-    if (!content.trim() && !file) {
-      setWriteupMsg("Write something or attach a file.");
+    if (!content.trim()) {
+      setWriteupMsg("Write something before submitting.");
       return;
     }
     setWriteupBusy(true);
     try {
-      let filePath: string | null = null;
-      if (file) {
-        filePath = `${event.id}/${myTeamId}/${file.name.replace(/[^\w.\-() ]+/g, "_")}`;
-        const { error: upErr } = await supabase.storage
-          .from("writeups")
-          .upload(filePath, file, { upsert: true });
-        if (upErr) {
-          setWriteupMsg(upErr.message);
-          return;
-        }
-      }
       const { error } = await supabase.from("write_ups").upsert(
         {
           event_id: event.id,
           team_id: myTeamId,
           content,
-          file_path: filePath ?? (myWriteup?.file_path as string | null) ?? null,
+          file_path: (myWriteup?.file_path as string | null) ?? null,
         },
         { onConflict: "event_id,team_id" }
       );
@@ -273,7 +260,6 @@ export default function EventLive({
         return;
       }
       setWriteupMsg("Write-up saved.");
-      setWriteupFile(undefined);
       load();
     } finally {
       setWriteupBusy(false);
@@ -398,21 +384,12 @@ export default function EventLive({
                 eventId={event.id}
                 teamId={myTeamId}
               />
-              <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem", alignItems: "center" }}>
-                <input
-                  type="file"
-                  onChange={(e) => setWriteupFile(e.target.files?.[0])}
-                />
+              <div style={{ marginTop: "0.75rem" }}>
                 <button disabled={writeupBusy} onClick={submitWriteup}>
                   {myWriteup ? "Update write-up" : "Submit write-up"}
                 </button>
               </div>
               {writeupMsg && <p className="muted">{writeupMsg}</p>}
-              {myWriteup?.file_path && (
-                <p className="muted">
-                  Attachment on file: {String(myWriteup.file_path).split("/").pop()}
-                </p>
-              )}
             </section>
           )}
         </>
