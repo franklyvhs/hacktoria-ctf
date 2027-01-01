@@ -1,10 +1,12 @@
 /**
  * Europe/Helsinki wall-clock helpers for the admin interface.
  *
- * Convention: the admin types Helsinki time and every player-facing page
- * formats in Helsinki time, so what you type is exactly what players see.
- * DST is handled by computing the real Helsinki offset for the given date
- * (UTC+2 in winter, UTC+3 in summer), never a fixed offset.
+ * Convention: the admin picks Helsinki time and every player-facing page
+ * formats in Helsinki time, so what you pick is exactly what players see.
+ * A datetime-local input value is a naive string ("YYYY-MM-DDTHH:mm");
+ * it is interpreted as Helsinki wall-clock regardless of the admin's
+ * browser timezone and converted to a real UTC instant with the
+ * DST-correct offset (UTC+2 winter, UTC+3 summer).
  */
 
 /** Offset of Europe/Helsinki from UTC, in ms, at the given instant. */
@@ -34,47 +36,35 @@ function helsinkiOffsetMs(date: Date): number {
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * "08.01.2027 - 16:00" (or "8.1.2027 16:00") -> "2027-01-08T16:00"
- * (naive Helsinki wall-clock). Returns "" when the string does not match.
+ * Naive datetime-local value ("2027-01-08T16:00") -> ISO UTC instant.
+ * Returns "" when the value does not parse.
  */
-function parseDisplay(input: string): string {
-  const m = input
-    .trim()
-    .match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})\D+(\d{1,2}):(\d{2})$/);
-  if (!m) return "";
-  const [, d, mo, y, h, mi] = m;
-  if (Number(h) > 23 || Number(mi) > 59) return "";
-  return y + "-" + pad(Number(mo)) + "-" + pad(Number(d)) + "T" + pad(Number(h)) + ":" + mi;
-}
-
-/**
- * Helsinki display string -> ISO UTC instant ("...Z"), DST-correct.
- * Returns "" for invalid input.
- */
-export function helsinkiIsoFromDisplay(input: string): string {
-  const naive = parseDisplay(input);
-  if (!naive) return "";
+export function helsinkiIsoFromNaive(naive: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(naive)) return "";
   const asUtc = Date.parse(naive + ":00Z");
   if (isNaN(asUtc)) return "";
   const offset = helsinkiOffsetMs(new Date(asUtc));
   return new Date(asUtc - offset).toISOString();
 }
 
-/** ISO timestamp -> "08.01.2027 - 16:00" in Helsinki wall-clock. */
-export function helsinkiDisplayFromIso(iso: string): string {
+/** ISO timestamp -> naive datetime-local value in Helsinki wall-clock. */
+export function helsinkiNaiveFromIso(iso: string): string {
   if (!iso) return "";
   const d = new Date(iso);
   if (isNaN(d.getTime())) return "";
   const local = new Date(d.getTime() + helsinkiOffsetMs(d));
   return (
-    pad(local.getUTCDate()) +
-    "." +
-    pad(local.getUTCMonth() + 1) +
-    "." +
     local.getUTCFullYear() +
-    " - " +
-    pad(local.getUTCHours()) +
-    ":" +
-    pad(local.getUTCMinutes())
+    "-" + pad(local.getUTCMonth() + 1) +
+    "-" + pad(local.getUTCDate()) +
+    "T" + pad(local.getUTCHours()) +
+    ":" + pad(local.getUTCMinutes())
   );
+}
+
+/** Naive datetime-local value -> "08.01.2027 - 16:00" for the echo line. */
+export function helsinkiDisplayFromNaive(naive: string): string {
+  const m = naive.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  if (!m) return "";
+  return m[3] + "." + m[2] + "." + m[1] + " - " + m[4] + ":" + m[5];
 }
