@@ -70,18 +70,31 @@ export default function TeamsClient() {
         </p>
       ) : (
         <>
-          <h3>Register a new team</h3>
-          <div style={{ display: "flex", gap: "0.5rem", margin: "0.5rem 0 1rem" }}>
-            <input placeholder="Team name" value={name} onChange={(e) => setName(e.target.value)} />
-            <button onClick={registerTeam}>Register</button>
-          </div>
-          <h3>Join with an invite code</h3>
-          <div style={{ display: "flex", gap: "0.5rem", margin: "0.5rem 0" }}>
-            <input placeholder="Invite code" value={code} onChange={(e) => setCode(e.target.value)} />
-            <button onClick={joinTeam}>Join</button>
-          </div>
+          <section className="card">
+            <h2>Create a team</h2>
+            <p className="muted">
+              Starting something new? Register a team and become its admin:
+              you get the invite code, logo and bio controls. Give your squad
+              a name people will remember.
+            </p>
+            <div style={{ display: "flex", gap: "0.5rem", margin: "0.75rem 0 0" }}>
+              <input placeholder="Team name" value={name} onChange={(e) => setName(e.target.value)} />
+              <button onClick={registerTeam}>Create team</button>
+            </div>
+          </section>
+          <section className="card">
+            <h2>Join a team</h2>
+            <p className="muted">
+              Got an invite code from your team admin? Enter it here and
+              you&apos;re in.
+            </p>
+            <div style={{ display: "flex", gap: "0.5rem", margin: "0.75rem 0 0" }}>
+              <input placeholder="Invite code" value={code} onChange={(e) => setCode(e.target.value)} />
+              <button onClick={joinTeam}>Join team</button>
+            </div>
+          </section>
         </>
-      )}
+      )
       {message && <p className="error">{message}</p>}
     </div>
   );
