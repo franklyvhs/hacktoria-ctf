@@ -101,6 +101,7 @@ export default function ScoreHistory({
   if (!teams.size) return null;
 
   return (
+    <>
     <h2>Score history</h2>
       <section className="card">
       <div className="score-grid">
@@ -152,5 +153,6 @@ export default function ScoreHistory({
         ))}
       </div>
     </section>
+    </>
   );
 }

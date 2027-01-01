@@ -81,6 +81,7 @@ export default function TeamManage({ team }: { team: Team }) {
   }
 
   return (
+    <>
     <h2>Team admin</h2>
       <section className="card">
       <p>
@@ -116,6 +117,7 @@ export default function TeamManage({ team }: { team: Team }) {
       </button>
       {message && <p className={messageKind === "error" ? "error" : "success"}>{message}</p>}
     </section>
+    </>
   );
 
   function logoPublicUrl(path: string) {
