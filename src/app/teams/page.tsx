@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import TeamsClient from "@/components/TeamsClient";
 
@@ -26,7 +27,11 @@ export default async function TeamsPage() {
 
   return (
     <>
-      <h1 className="kicker">// Teams</h1>
+      <h1 className="kicker">
+        // <Link href="/">hacktoria</Link>
+        <span className="sep"> / </span>
+        teams
+      </h1>
       <p className="muted">
         Teams are permanent groups of agents. For each event, up to five
         team members form a sub-team to play. Create a team, or join one

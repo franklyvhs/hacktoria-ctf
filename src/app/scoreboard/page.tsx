@@ -79,7 +79,11 @@ export default async function GlobalScoreboard() {
 
   return (
     <>
-      <h1 className="kicker">// Scoreboard</h1>
+      <h1 className="kicker">
+        // <Link href="/">hacktoria</Link>
+        <span className="sep"> / </span>
+        scoreboard
+      </h1>
 
       {list.length ? (
         <div className="card">

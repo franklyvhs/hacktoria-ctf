@@ -8,7 +8,11 @@ export const metadata = {
 export default function HowToPlayPage() {
   return (
     <>
-      <h1 className="kicker">// How to play</h1>
+      <h1 className="kicker">
+        // <Link href="/">hacktoria</Link>
+        <span className="sep"> / </span>
+        how-to-play
+      </h1>
 
       <h2>1. Get your clearance</h2>
         <section className="card">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 /**
@@ -29,7 +30,11 @@ export default function LoginClient() {
 
   return (
     <>
-      <h1 className="kicker">// Login / Register</h1>
+      <h1 className="kicker">
+        // <Link href="/">hacktoria</Link>
+        <span className="sep"> / </span>
+        login / register
+      </h1>
       <div className="card">
         {sent ? (
           <>

@@ -25,7 +25,9 @@ export default async function EventPage({ params }: { params: { slug: string } }
   return (
     <>
       <h1 className="kicker">
-        // <Link href="/events">Events</Link>
+        // <Link href="/">hacktoria</Link>
+        <span className="sep"> / </span>
+        <Link href="/events">events</Link>
         <span className="sep"> / </span>
         {event.name}
       </h1>

@@ -77,7 +77,9 @@ export default async function TeamPage({ params }: { params: { slug: string } })
   return (
     <>
       <h1 className="kicker">
-        // <Link href="/teams">Teams</Link>
+        // <Link href="/">hacktoria</Link>
+        <span className="sep"> / </span>
+        <Link href="/teams">teams</Link>
         <span className="sep"> / </span>
         {team.name}
       </h1>

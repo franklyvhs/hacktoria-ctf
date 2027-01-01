@@ -13,7 +13,11 @@ export default async function EventsArchive() {
 
   return (
     <>
-      <h1 className="kicker">// Events</h1>
+      <h1 className="kicker">
+        // <Link href="/">hacktoria</Link>
+        <span className="sep"> / </span>
+        events
+      </h1>
       {events?.map((e) => (
         <div key={e.slug} className="card">
           <h2>
