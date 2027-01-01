@@ -29,6 +29,24 @@ function fmtDuration(seconds: number): string {
   return m > 0 ? m + "m " + s + "s" : s + "s";
 }
 
+/** ISO country code -> flag emoji ("FI" -> the Finland flag). */
+function flagEmoji(code: string): string {
+  if (!/^[a-zA-Z]{2}$/.test(code)) return "\ud83c\udf10";
+  return String.fromCodePoint(
+    ...[...code.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)
+  );
+}
+
+/** ISO country code -> English country name. */
+function countryName(code: string): string {
+  try {
+    const dn = new (Intl as any).DisplayNames(["en"], { type: "region" });
+    return dn.of(code.toUpperCase()) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 export default async function AdminAnalyticsPage() {
   const supabase = createClient();
   const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -37,7 +55,7 @@ export default async function AdminAnalyticsPage() {
     await Promise.all([
       supabase
         .from("page_views")
-        .select("session_id, path, country, referrer, device, duration_seconds")
+        .select("session_id, path, country, referrer, device, duration_seconds, started_at")
         .gte("started_at", since),
       supabase.from("page_views").select("id", { count: "exact", head: true }),
       supabase
@@ -56,18 +74,35 @@ export default async function AdminAnalyticsPage() {
   const submissions = (subsRes.data ?? []) as unknown as Row[];
   const solves = (solvesRes.data ?? []) as unknown as Row[];
 
-  const sessions = new Set(views.map((v) => v.session_id));
-  const durations = views
-    .filter((v) => v.duration_seconds)
-    .map((v) => v.duration_seconds as number);
-  const avgDuration = durations.length
-    ? durations.reduce((a, b) => a + b, 0) / durations.length
+  // ---- visit model: a visit is one session on one day ----
+  const visits = new Map<string, { views: number; duration: number; hasDuration: boolean }>();
+  for (const v of views) {
+    const day = String(v.started_at).slice(0, 10);
+    const key = (v.session_id as string) + "|" + day;
+    const cur = visits.get(key) ?? { views: 0, duration: 0, hasDuration: false };
+    cur.views += 1;
+    const d = v.duration_seconds as number | null;
+    if (d) {
+      cur.duration += d;
+      cur.hasDuration = true;
+    }
+    visits.set(key, cur);
+  }
+  const uniqueVisitors = new Set(views.map((v) => v.session_id)).size;
+  const visitCount = visits.size;
+  const bounced = [...visits.values()].filter((v) => v.views === 1).length;
+  const bounceRate = visitCount ? Math.round((bounced / visitCount) * 100) : 0;
+  const viewsPerVisit = visitCount ? views.length / visitCount : 0;
+  const withDuration = [...visits.values()].filter((v) => v.hasDuration);
+  const avgVisitDuration = withDuration.length
+    ? withDuration.reduce((a, v) => a + v.duration, 0) / withDuration.length
     : 0;
 
   const countries = topCount(views, "country", 8);
   const referrers = topCount(views, "referrer", 8);
   const pages = topCount(views, "path", 10);
   const devices = topCount(views, "device", 4);
+  const deviceTotal = devices.reduce((a, [, n]) => a + n, 0);
 
   // ---- game statistics ----
   const attemptsByChallenge = new Map<string, number>();
@@ -86,6 +121,37 @@ export default async function AdminAnalyticsPage() {
   for (const v of views)
     viewsByPath.set(v.path, (viewsByPath.get(v.path) ?? 0) + 1);
 
+  const stat = (label: string, value: string) => (
+    <section className="card" style={{ flex: "1 1 9rem" }}>
+      <p className="muted" style={{ marginBottom: "0.25rem" }}>{label}</p>
+      <p style={{ margin: 0 }}><strong>{value}</strong></p>
+    </section>
+  );
+
+  const panel = (title: string, rows: [string, number][] | null, emptyText: string,
+    render?: (label: string, n: number) => [string, number]) => (
+    <section className="card" style={{ flex: "1 1 14rem" }}>
+      <h3 style={{ marginTop: 0 }}>{title}</h3>
+      <table className="scoreboard">
+        <tbody>
+          {rows && rows.length ? (
+            rows.map(([k, n]) => {
+              const [label, count] = render ? render(k, n) : [k, n];
+              return (
+                <tr key={k}>
+                  <td>{label}</td>
+                  <td>{count}</td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr><td className="muted">{rows === null ? "" : emptyText}</td><td></td></tr>
+          )}
+        </tbody>
+      </table>
+    </section>
+  );
+
   return (
     <>
       <h2>Analytics</h2>
@@ -101,66 +167,44 @@ export default async function AdminAnalyticsPage() {
       ) : (
         <>
           <div className="form-row">
-            <section className="card" style={{ flex: 1 }}>
-              <p className="muted">Page views</p>
-              <p><strong>{views.length}</strong></p>
-            </section>
-            <section className="card" style={{ flex: 1 }}>
-              <p className="muted">Unique visitors</p>
-              <p><strong>{sessions.size}</strong></p>
-            </section>
-            <section className="card" style={{ flex: 1 }}>
-              <p className="muted">Avg. time on page</p>
-              <p><strong>{fmtDuration(avgDuration)}</strong></p>
-            </section>
-            <section className="card" style={{ flex: 1 }}>
-              <p className="muted">Page views, all time</p>
-              <p><strong>{totalViews}</strong></p>
-            </section>
+            {stat("Unique visitors", String(uniqueVisitors))}
+            {stat("Visits", String(visitCount))}
+            {stat("Page views", String(views.length))}
+            {stat("Views per visit", viewsPerVisit.toFixed(2))}
+            {stat("Bounce rate", bounceRate + "%")}
+            {stat("Visit duration", fmtDuration(avgVisitDuration))}
           </div>
-
           <p className="muted">
-            Devices:{" "}
-            {devices.length
-              ? devices.map(([d, n]) => d + " " + n).join(" · ")
-              : "-"}
+            Page views all time: {totalViews}. Visit duration counts only
+            visits where the leave-beacon arrived (ad blockers can suppress it).
           </p>
 
           <div className="form-row">
-            <section className="card" style={{ flex: 1 }}>
-              <h3 style={{ marginTop: 0 }}>Top countries</h3>
-              <table className="scoreboard">
-                <tbody>
-                  {countries.map(([c, n]) => (
-                    <tr key={c}><td>{c}</td><td>{n}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            </section>
-            <section className="card" style={{ flex: 1 }}>
-              <h3 style={{ marginTop: 0 }}>Where visitors came from</h3>
-              <table className="scoreboard">
-                <tbody>
-                  {referrers.length ? (
-                    referrers.map(([r, n]) => (
-                      <tr key={r}><td>{r}</td><td>{n}</td></tr>
-                    ))
-                  ) : (
-                    <tr><td className="muted">Direct visits only so far</td><td></td></tr>
-                  )}
-                </tbody>
-              </table>
-            </section>
-            <section className="card" style={{ flex: 1 }}>
-              <h3 style={{ marginTop: 0 }}>Most visited pages</h3>
-              <table className="scoreboard">
-                <tbody>
-                  {pages.map(([p, n]) => (
-                    <tr key={p}><td>{p}</td><td>{n}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            </section>
+            {panel(
+              "Top sources",
+              referrers.length
+                ? referrers.map(([r, n]): [string, number] => [r, n])
+                : [["Direct / none", views.length] as [string, number]],
+              "Direct visits only so far"
+            )}
+            {panel("Top pages", pages, "No pages yet")}
+            {panel(
+              "Countries",
+              countries.map(([c, n]): [string, number] => [
+                flagEmoji(c) + " " + countryName(c),
+                n,
+              ]),
+              "No countries yet"
+            )}
+            {panel(
+              "Devices",
+              devices.map(([d, n]): [string, number] => [
+                d.charAt(0).toUpperCase() + d.slice(1) +
+                  " · " + (deviceTotal ? Math.round((n / deviceTotal) * 100) : 0) + "%",
+                n,
+              ]),
+              "No devices yet"
+            )}
           </div>
         </>
       )}
