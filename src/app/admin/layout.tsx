@@ -9,6 +9,9 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Admin — Hacktoria CTF",
   robots: { index: false, follow: false },
+  icons: {
+    icon: "/brand/hacktoria-favicon-admin.svg",
+  },
 };
 
 /**
