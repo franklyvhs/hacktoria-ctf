@@ -42,14 +42,20 @@ export async function POST(request: NextRequest) {
   }
 
   if (action === "update_event") {
-    const { error } = await supabase
-      .from("events")
-      .update({
-        writeup_bonus_okay: Number(body.writeup_bonus_okay),
-        writeup_bonus_decent: Number(body.writeup_bonus_decent),
-        writeup_bonus_perfect: Number(body.writeup_bonus_perfect),
-      })
-      .eq("id", body.event_id);
+    // Partial update: only the fields the admin actually sent are touched.
+    const patch: Record<string, unknown> = {};
+    if (body.name !== undefined) patch.name = body.name;
+    if (body.slug !== undefined) patch.slug = body.slug;
+    if (body.briefing !== undefined) patch.briefing = body.briefing;
+    if (body.starts_at !== undefined) patch.starts_at = body.starts_at;
+    if (body.ends_at !== undefined) patch.ends_at = body.ends_at;
+    if (body.writeup_bonus_okay !== undefined) patch.writeup_bonus_okay = Number(body.writeup_bonus_okay);
+    if (body.writeup_bonus_decent !== undefined) patch.writeup_bonus_decent = Number(body.writeup_bonus_decent);
+    if (body.writeup_bonus_perfect !== undefined) patch.writeup_bonus_perfect = Number(body.writeup_bonus_perfect);
+    if (!Object.keys(patch).length) {
+      return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
+    }
+    const { error } = await supabase.from("events").update(patch).eq("id", body.event_id);
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     return NextResponse.json({ ok: true });
   }
@@ -63,6 +69,28 @@ export async function POST(request: NextRequest) {
       answer_hash: hashAnswer(body.answer),
       published: !!body.published,
     });
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === "update_challenge") {
+    const patch: Record<string, unknown> = {};
+    if (body.title !== undefined) patch.title = body.title;
+    if (body.description !== undefined) patch.description = body.description;
+    if (body.points !== undefined) patch.points = Number(body.points);
+    if (body.published !== undefined) patch.published = !!body.published;
+    // A new answer re-hashes; leaving the field blank keeps the old hash.
+    if (body.answer) patch.answer_hash = hashAnswer(body.answer);
+    if (!Object.keys(patch).length) {
+      return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
+    }
+    const { error } = await supabase.from("challenges").update(patch).eq("id", body.challenge_id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === "delete_challenge") {
+    const { error } = await supabase.from("challenges").delete().eq("id", body.challenge_id);
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     return NextResponse.json({ ok: true });
   }
@@ -91,6 +119,14 @@ export async function POST(request: NextRequest) {
       reason: `Write-up bonus (${body.grade})`,
     });
     if (adjError) return NextResponse.json({ error: adjError.message }, { status: 400 });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === "save_content") {
+    const { error } = await supabase
+      .from("site_content")
+      .upsert({ key: body.key, content: body.content ?? "" }, { onConflict: "key" });
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     return NextResponse.json({ ok: true });
   }
 
