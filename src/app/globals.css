@@ -571,7 +571,7 @@ main img { max-width: 100%; height: auto; }
 .cta-discord svg { height: 1.1em; width: auto; display: block; }
 
 /* Event featured images (archive cards + event detail) */
-.event-image { width: 100%; height: auto; border: 1px solid var(--border); margin-bottom: 1rem; display: block; }
+.event-image { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--border); margin-bottom: 1rem; display: block; }
 .event-image-row { align-items: center; }
 .event-image-edit { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
 .event-image-edit img { max-width: 10rem; display: block; border: 1px solid var(--border); }

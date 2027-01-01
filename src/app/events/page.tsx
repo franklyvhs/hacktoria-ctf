@@ -25,8 +25,12 @@ export default async function EventsArchive() {
             {e.image_path && (
               <img
                 className="event-image"
-                src={supabase.storage.from("event-images").getPublicUrl(e.image_path).data.publicUrl}
+                src={supabase.storage
+                  .from("event-images")
+                  .getPublicUrl(e.image_path.replace(/\.webp$/, "-thumb.webp"))
+                  .data.publicUrl}
                 alt={e.name}
+                loading="lazy"
               />
             )}
             <h2>
