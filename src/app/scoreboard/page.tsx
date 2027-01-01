@@ -65,7 +65,7 @@ export default async function GlobalScoreboard() {
         points: 0,
         solves: 0,
         firstBloods: 0,
-        events: [],
+        events: [] as { name: string; points: number }[],
       };
     agg.points += pts;
     agg.solves += 1;
