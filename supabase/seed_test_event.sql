@@ -9,14 +9,14 @@
 do $$
 declare
   v_slug_a text := 'sparkeplug';       -- team A slug (edit me)
-  v_slug_b text := 'sparkeplug-2';     -- team B slug (edit me)
+  v_slug_b text := 'monster-energy';  -- team B slug (edit me)
   v_event uuid;
   v_t_a uuid; v_t_b uuid;
   v_st_a uuid; v_st_b uuid;
   v_c1 uuid; v_c2 uuid; v_c3 uuid; v_c4 uuid;
 begin
   select id into v_t_a from public.teams where slug = v_slug_a;
-  select id into v_t_b from public.teams where slug = v_slug_b;
+  select id into v_t_b from public.teams where slug in (v_slug_b, replace(v_slug_b, '-', '_'));
   if v_t_a is null or v_t_b is null then
     raise exception 'Set v_slug_a / v_slug_b to your team slugs (found: %, %)', v_slug_a, v_slug_b;
   end if;
