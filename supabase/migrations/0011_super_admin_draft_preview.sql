@@ -2,10 +2,11 @@
 -- submit_answer normally only accepts submissions while the event is live
 -- and inside its time window; super admins bypass that check so they can
 -- verify challenge answers before the event goes live.
+-- Based on the post-squads definition from 0006 (public.squads).
 create or replace function public.submit_answer(p_event uuid, p_challenge uuid, p_answer_hash text)
 returns text language plpgsql security definer set search_path = public as $$
 declare
-  v_sub public.sub_teams; v_event public.events; v_recent int;
+  v_sub public.squads; v_event public.events; v_recent int;
 begin
   select * into v_event from public.events where id = p_event;
   if v_event is null then
@@ -16,11 +17,11 @@ begin
     raise exception 'Event is not accepting submissions';
   end if;
 
-  select s.* into v_sub from public.sub_teams s
-  join public.sub_team_members m on m.sub_team_id = s.id
-  where s.event_id = p_event and m.user_id = auth.uid();
+  select s.* into v_sub from public.squads s
+  join public.squad_members m on m.sub_team_id = s.id
+  where m.user_id = auth.uid();
   if v_sub is null then
-    raise exception 'NOT_IN_SUB_TEAM'; -- API route asks the user to pick a sub-team
+    raise exception 'NOT_IN_SUB_TEAM'; -- API route asks the player to join a squad
   end if;
 
   -- Rate limit: max 5 submissions per minute per user.
