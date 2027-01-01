@@ -441,7 +441,11 @@ button.ghost:hover { color: var(--accent); border-color: var(--accent); backgrou
   display: flex; flex-direction: column; gap: 0.45rem;
   font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
 }
-.writeup-filters button { white-space: nowrap; }
+.writeup-filters button {
+  white-space: nowrap; align-self: end;
+  font-family: var(--font-text), "JetBrains Mono", monospace;
+  font-size: 1rem;
+}
 .writeup-filters a { align-self: end; padding-bottom: 0.55rem; }
 
 /* Admin: sidebar pages */
