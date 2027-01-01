@@ -4,20 +4,51 @@ import TeamManage from "@/components/TeamManage";
 
 export const dynamic = "force-dynamic";
 
+// Results from supabase-js without generated DB types are loosely typed;
+// keep them as records to stay strict-mode friendly.
+type Row = Record<string, any>;
+
 export default async function TeamPage({ params }: { params: { slug: string } }) {
   const supabase = createClient();
-  const { data: team } = await supabase
+
+  const teamRes = await supabase
     .from("teams")
-    .select("*")
+    .select("id, slug, name, bio, logo_path, invite_code")
     .eq("slug", params.slug)
-    .single();
+    .maybeSingle();
+  if (teamRes.error) {
+    return (
+      <div className="card">
+        <h1 className="kicker">// Team</h1>
+        <p className="error">
+          Database query failed: {teamRes.error.message}
+        </p>
+        <p className="muted">
+          If this mentions row-level security or permissions, the RLS
+          policies from migration 0001 are not applied to the database.
+        </p>
+      </div>
+    );
+  }
+  const team = teamRes.data as Row | null;
   if (!team) notFound();
 
-  const { data: members } = await supabase
+  // Members + display names. team_members has no direct foreign key to
+  // profiles (both reference auth.users), so fetch in two steps instead
+  // of embedding.
+  const { data: memberRows } = await supabase
     .from("team_members")
-    .select("role, joined_at, profile:profiles!inner(display_name)")
+    .select("user_id, role, joined_at")
     .eq("team_id", team.id)
     .order("joined_at");
+  const members = (memberRows ?? []) as unknown as Row[];
+  const { data: profileRows } = await supabase
+    .from("profiles")
+    .select("id, display_name")
+    .in("id", members.map((m) => m.user_id));
+  const namesById = new Map<string, string>(
+    ((profileRows ?? []) as unknown as Row[]).map((p) => [p.id, p.display_name])
+  );
 
   // Is the viewer an admin of this team?
   const { data: { user } } = await supabase.auth.getUser();
@@ -28,8 +59,8 @@ export default async function TeamPage({ params }: { params: { slug: string } })
       .select("role")
       .eq("team_id", team.id)
       .eq("user_id", user.id)
-      .single();
-    viewerIsAdmin = me?.role === "admin";
+      .maybeSingle();
+    viewerIsAdmin = (me as Row | null)?.role === "admin";
   }
 
   const logoUrl = team.logo_path
@@ -48,17 +79,12 @@ export default async function TeamPage({ params }: { params: { slug: string } })
       <section className="card">
         <h2>Members</h2>
         <ul>
-          {members?.map((m) => {
-            const profile = Array.isArray(m.profile)
-              ? m.profile[0]
-              : m.profile;
-            return (
-              <li key={String(m.joined_at)}>
-                {(profile as { display_name: string })?.display_name ?? "Unknown"}
-                {m.role === "admin" && <span className="muted"> (admin)</span>}
-              </li>
-            );
-          })}
+          {members.map((m) => (
+            <li key={String(m.joined_at)}>
+              {namesById.get(m.user_id) ?? "Unknown"}
+              {m.role === "admin" && <span className="muted"> (admin)</span>}
+            </li>
+          ))}
         </ul>
       </section>
       {viewerIsAdmin && (
