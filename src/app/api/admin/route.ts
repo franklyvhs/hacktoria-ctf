@@ -105,6 +105,14 @@ export async function POST(request: NextRequest) {
   }
 
   if (action === "grade_writeup") {
+    // The write-up carries the team; the bonus is an adjustment on the team,
+    // tied to this write-up so re-grading replaces instead of stacking.
+    const { data: w } = await supabase
+      .from("write_ups")
+      .select("id, team_id")
+      .eq("id", body.writeup_id)
+      .maybeSingle();
+    if (!w) return NextResponse.json({ error: "Write-up not found" }, { status: 404 });
     const { error } = await supabase
       .from("write_ups")
       .update({
@@ -113,11 +121,15 @@ export async function POST(request: NextRequest) {
       })
       .eq("id", body.writeup_id);
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-    const { error: adjError } = await supabase.from("score_adjustments").insert({
-      sub_team_id: body.sub_team_id,
-      points: Number(body.bonus),
-      reason: `Write-up bonus (${body.grade})`,
-    });
+    const { error: adjError } = await supabase.from("score_adjustments").upsert(
+      {
+        team_id: w.team_id,
+        write_up_id: body.writeup_id,
+        points: Number(body.bonus),
+        reason: `Write-up bonus (${body.grade})`,
+      },
+      { onConflict: "write_up_id" }
+    );
     if (adjError) return NextResponse.json({ error: adjError.message }, { status: 400 });
     return NextResponse.json({ ok: true });
   }

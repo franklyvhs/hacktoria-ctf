@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import Markdown from "@/components/Markdown";
 import { formatDay } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -16,9 +14,10 @@ export const metadata = {
 };
 
 /**
- * Public write-ups library: everything from finalized events, blog style,
- * with event and author filters. The write-ups themselves live on their
- * own pages; RLS only exposes write-ups of finalized events anyway.
+ * Public write-ups library: one write-up per team per finalized event,
+ * blog style, with event and author filters. The write-ups themselves
+ * live on their own pages; RLS only exposes write-ups of finalized
+ * events anyway.
  */
 export default async function WriteupsPage({
   searchParams,
@@ -27,65 +26,34 @@ export default async function WriteupsPage({
 }) {
   const supabase = createClient();
 
+  const { data: writeupRows } = await supabase
+    .from("write_ups")
+    .select(
+      "id, content, created_at, events!inner(id, name, slug, status), teams(name)"
+    )
+    .eq("events.status", "finalized")
+    .order("created_at", { ascending: false });
+  const writeups = (writeupRows ?? []) as unknown as Row[];
+
   const { data: eventRows } = await supabase
     .from("events")
     .select("id, name, slug")
     .eq("status", "finalized")
     .order("starts_at", { ascending: false });
   const events = (eventRows ?? []) as unknown as Row[];
-  const eventIds = events.map((e) => e.id);
 
-  const { data: challengeRows } = eventIds.length
-    ? await supabase
-        .from("challenge_public")
-        .select("id, title, event_id")
-        .in("event_id", eventIds)
-    : { data: [] };
-  const challenges = (challengeRows ?? []) as unknown as Row[];
-  const challengeIds = challenges.map((c) => c.id);
-
-  const { data: writeupRows } = challengeIds.length
-    ? await supabase
-        .from("write_ups")
-        .select("id, sub_team_id, challenge_id, content, created_at")
-        .in("challenge_id", challengeIds)
-        .order("created_at", { ascending: false })
-    : { data: [] };
-  const writeups = (writeupRows ?? []) as unknown as Row[];
-
-  const squadIds = Array.from(new Set(writeups.map((w) => w.sub_team_id)));
-  const { data: squadRows } = squadIds.length
-    ? await supabase
-        .from("squads")
-        .select("id, name, team:teams(name)")
-        .in("id", squadIds)
-    : { data: [] };
-  const squads = (squadRows ?? []) as unknown as Row[];
-
-  const eventById: Record<string, Row> = {};
-  for (const e of events) eventById[e.id] = e;
-  const challengeById: Record<string, Row> = {};
-  for (const c of challenges) challengeById[c.id] = c;
-  const squadById: Record<string, Row> = {};
-  for (const s of squads) squadById[s.id] = s;
-
-  function authorOf(squadId: string): string {
-    const s = squadById[squadId];
-    if (!s) return "Unknown squad";
-    const team = Array.isArray(s.team) ? s.team[0] : s.team;
-    return team ? `${team.name} / ${s.name}` : s.name;
-  }
-
-  const cards = writeups.map((w) => ({
-    id: w.id as string,
-    title: challengeById[w.challenge_id]?.title ?? "Challenge",
-    eventName: eventById[challengeById[w.challenge_id]?.event_id]?.name ?? "",
-    eventSlug: eventById[challengeById[w.challenge_id]?.event_id]?.slug ?? "",
-    squadId: w.sub_team_id as string,
-    author: authorOf(w.sub_team_id),
-    created_at: w.created_at as string,
-    content: (w.content as string) ?? "",
-  }));
+  const cards = writeups.map((w) => {
+    const ev = Array.isArray(w.events) ? w.events[0] : w.events;
+    const team = Array.isArray(w.teams) ? w.teams[0] : w.teams;
+    return {
+      id: w.id as string,
+      eventName: (ev?.name as string) ?? "",
+      eventSlug: (ev?.slug as string) ?? "",
+      author: (team?.name as string) ?? "Unknown team",
+      created_at: w.created_at as string,
+      content: (w.content as string) ?? "",
+    };
+  });
 
   // Distinct filter options.
   const authorOptions = Array.from(new Set(cards.map((c) => c.author))).sort();
@@ -101,7 +69,6 @@ export default async function WriteupsPage({
       (!authorFilter || c.author === authorFilter)
   );
 
-  // Author values contain "/" which is fine as a select value in a GET form.
   return (
     <>
       <h1 className="kicker">
@@ -158,7 +125,7 @@ export default async function WriteupsPage({
           return (
             <div key={c.id} className="card">
               <h2>
-                <Link href={`/write-ups/${c.id}`}>{c.title}</Link>
+                <Link href={`/write-ups/${c.id}`}>{c.eventName || "Write-up"}</Link>
               </h2>
               <p className="muted event-meta">
                 {c.eventName} &middot; {c.author} &middot; {formatDay(c.created_at)}

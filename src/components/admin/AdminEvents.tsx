@@ -99,28 +99,22 @@ export default function AdminEvents() {
         .order("created_at"),
       supabase
         .from("write_ups")
-        .select(
-          "id, sub_team_id, challenge_id, content, file_path, grade, bonus_points, squads!inner(name, team:teams(name)), challenges!inner(event_id)"
-        ),
+        .select("id, team_id, event_id, content, file_path, grade, bonus_points, teams(name)"),
     ]);
     setEvents((eventsRes.data as EventRow[]) ?? []);
     setChallenges((challengesRes.data as ChallengeRow[]) ?? []);
     const rows = (writeupsRes.data ?? []) as Record<string, any>[];
     setWriteups(
       rows.map((r) => {
-        const sub = Array.isArray(r.squads) ? r.squads[0] : r.squads;
-        const ch = Array.isArray(r.challenges) ? r.challenges[0] : r.challenges;
-        const team = sub?.team && (Array.isArray(sub.team) ? sub.team[0] : sub.team);
+        const team = Array.isArray(r.teams) ? r.teams[0] : r.teams;
         return {
           id: r.id as string,
-          sub_team_id: r.sub_team_id as string,
-          challenge_id: r.challenge_id as string,
+          team_id: r.team_id as string,
+          event_id: r.event_id as string,
           content: r.content as string | null,
           file_path: r.file_path as string | null,
           grade: r.grade as string | null,
           bonus_points: r.bonus_points as number,
-          event_id: (ch?.event_id as string) ?? "",
-          sub_team_name: sub?.name ?? "Unknown",
           team_name: (team?.name as string) ?? null,
         };
       })
@@ -141,7 +135,6 @@ export default function AdminEvents() {
     const res = await adminCall({
       action: "grade_writeup",
       writeup_id: w.id,
-      sub_team_id: w.sub_team_id,
       grade,
       bonus,
     });
@@ -300,8 +293,6 @@ export default function AdminEvents() {
   const evChallenges = editingId ? challenges.filter((c) => c.event_id === editingId) : [];
   const evWriteups = editingId ? writeups.filter((w) => w.event_id === editingId) : [];
 
-  const challengeTitles: Record<string, string> = {};
-  for (const c of challenges) challengeTitles[c.id] = c.title;
   const bonusMap: Record<string, { okay: number; decent: number; perfect: number }> = {};
   for (const e of events) {
     bonusMap[e.id] = {
@@ -584,7 +575,6 @@ export default function AdminEvents() {
           <section className="card">
             <WriteupsTable
               writeups={evWriteups}
-              challengeTitles={challengeTitles}
               bonuses={bonusMap}
               onGrade={gradeWriteup}
               onDownload={downloadWriteup}

@@ -5,20 +5,17 @@ import Markdown from "@/components/Markdown";
 
 export type WriteUpRow = {
   id: string;
-  sub_team_id: string;
-  challenge_id: string;
+  team_id: string;
+  event_id: string;
   content: string | null;
   file_path: string | null;
   grade: string | null;
   bonus_points: number;
-  event_id: string;
-  sub_team_name: string;
   team_name: string | null;
 };
 
 type Props = {
   writeups: WriteUpRow[];
-  challengeTitles: Record<string, string>;
   eventNames?: Record<string, string>;
   bonuses: Record<string, { okay: number; decent: number; perfect: number }>;
   showEvent?: boolean;
@@ -29,7 +26,6 @@ type Props = {
 /** Write-up grading table, shared by the event page and the write-ups page. */
 export default function WriteupsTable({
   writeups,
-  challengeTitles,
   eventNames,
   bonuses,
   showEvent,
@@ -48,7 +44,6 @@ export default function WriteupsTable({
         <tr>
           <th>Team</th>
           {showEvent && <th>Event</th>}
-          <th>Challenge</th>
           <th>Grade</th>
           <th className="cell-right">Score</th>
         </tr>
@@ -56,13 +51,12 @@ export default function WriteupsTable({
       <tbody>
         {writeups.map((w) => {
           const b = bonuses[w.event_id] ?? { okay: 25, decent: 50, perfect: 100 };
-          const cols = showEvent ? 5 : 4;
+          const cols = showEvent ? 4 : 3;
           return (
             <Fragment key={w.id}>
               <tr>
-                <td>{w.team_name ? w.team_name + " / " + w.sub_team_name : w.sub_team_name}</td>
+                <td>{w.team_name ?? "Unknown"}</td>
                 {showEvent && <td>{eventNames?.[w.event_id] ?? ""}</td>}
-                <td>{challengeTitles[w.challenge_id] ?? w.challenge_id.slice(0, 8)}</td>
                 <td>
                   {w.grade ? (
                     w.grade + " (+" + w.bonus_points + ")"
