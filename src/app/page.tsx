@@ -1,4 +1,4 @@
-import Link from "next/link";
+import HeroActions from "@/components/HeroActions";
 
 export default function Home() {
   return (
@@ -11,10 +11,7 @@ export default function Home() {
           or join your team and prove yourself on the global OSINT stage.
           Free to play, forever.
         </p>
-        <div className="hero-actions">
-          <Link href="/login" className="btn-large">Login</Link>
-          <Link href="/login" className="btn-ghost-large">Register</Link>
-        </div>
+        <HeroActions />
       </section>
     </div>
   );
