@@ -135,17 +135,22 @@ export default function Squads({ teamId, isAdmin }: { teamId: string; isAdmin: b
     <>
       <h2>Squads</h2>
       <section className="card">
+        <p className="muted small" style={{ marginBottom: "0.9rem" }}>
+          Squads organize your team. Join one to play events and submit answers;
+          joining a new squad moves you out of your old one.
+        </p>
         {squads.map((s) => {
           const isMine = s.id === mySquadId;
           return (
             <div key={s.id} className="form-row" style={{ alignItems: "center", marginBottom: "0.5rem" }}>
-              <strong style={{ flex: "1 1 8rem" }}>{s.name}</strong>
+              <strong style={{ flex: "1 1 8rem" }}>
+                {s.name}
+                {isMine && <span className="muted"> (your squad)</span>}
+              </strong>
               {memberCounts[s.id] !== undefined && (
                 <span className="muted">{memberCounts[s.id]} member{memberCounts[s.id] === 1 ? "" : "s"}</span>
               )}
-              {isMine ? (
-                <span className="badge">you are here</span>
-              ) : (
+              {!isMine && (
                 <button className="ghost" disabled={busy} onClick={() => join(s.id)}>
                   Join
                 </button>
@@ -172,10 +177,6 @@ export default function Squads({ teamId, isAdmin }: { teamId: string; isAdmin: b
           </div>
         )}
         {msg && <p className={msgOk ? "success" : "error"}>{msg}</p>}
-        <p className="muted small">
-          Squads organize your team. Join one to play events and submit answers;
-          joining a new squad moves you out of your old one.
-        </p>
       </section>
     </>
   );
