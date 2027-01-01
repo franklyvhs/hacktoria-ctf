@@ -372,21 +372,36 @@ export default function EventLive({
             <p className="muted">Join a team to submit a write-up.</p>
           ) : !myTeamAdmin ? (
             <p className="muted">Only team admins can submit the team write-up.</p>
-          ) : (
+          ) : myWriteup ? (
             <section className="card">
               <h3>
                 Team write-up{" "}
-                {myWriteup && <span className="solved-mark">&#10003; submitted</span>}
+                <span className="solved-mark">&#10003; submitted</span>
               </h3>
+              <p className="muted">
+                Your write-up is in and locked. Hacktoria staff will review it
+                and award bonus points before the event is finalized.
+              </p>
+              <Markdown text={String(myWriteup.content ?? "")} />
+              {myWriteup.file_path &&
+                (userId ? (
+                  <button className="ghost" onClick={() => downloadWriteup(myWriteup)}>
+                    Download attachment
+                  </button>
+                ) : null)}
+            </section>
+          ) : (
+            <section className="card">
+              <h3>Team write-up</h3>
               <WriteupEditor
-                value={writeupDraft || (myWriteup?.content as string) || ""}
+                value={writeupDraft}
                 onChange={setWriteupDraft}
                 eventId={event.id}
                 teamId={myTeamId}
               />
               <div style={{ marginTop: "0.75rem" }}>
                 <button disabled={writeupBusy} onClick={submitWriteup}>
-                  {myWriteup ? "Update write-up" : "Submit write-up"}
+                  Submit write-up
                 </button>
               </div>
               {writeupMsg && <p className="muted">{writeupMsg}</p>}
