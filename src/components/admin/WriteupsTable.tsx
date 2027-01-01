@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import Markdown from "@/components/Markdown";
 
 export type WriteUpRow = {
   id: string;
@@ -101,7 +102,7 @@ export default function WriteupsTable({
               {openWriteup === w.id && (
                 <tr>
                   <td colSpan={cols}>
-                    <p style={{ whiteSpace: "pre-wrap" }}>{w.content}</p>
+                    <Markdown text={w.content ?? ""} />
                   </td>
                 </tr>
               )}

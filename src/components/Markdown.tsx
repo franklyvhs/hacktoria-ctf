@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 
 /**
- * Minimal markdown renderer for site content authored in the admin.
+ * Minimal markdown renderer for site content and write-ups.
  *
- * Supported syntax (enough for briefings and content pages):
+ * Supported syntax (enough for briefings, content pages and write-ups):
  *   ## Heading        -> h2 (rendered outside cards, per site convention)
  *   ### Heading       -> h3 (inside the following card)
- *   - item            -> bullet list
- *   1. item           -> numbered list
- *   **bold** *italic* `code` [text](/link)
+ *   - item           -> bullet list
+ *   1. item          -> numbered list
+ *   **bold** *italic* `code` [text](/link) ![alt](/image)
  *
  * Paragraphs and lists that follow a heading are wrapped in one .card,
  * so editors get the site's dossier-panel look for free.
@@ -16,21 +16,28 @@ import type { ReactNode } from "react";
 
 function renderInline(text: string, keyPrefix: string): ReactNode[] {
   const nodes: ReactNode[] = [];
-  const pattern = /\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)/g;
+  const pattern =
+    /!\[([^\]]*)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)/g;
   let last = 0;
   let match: RegExpExecArray | null;
   let i = 0;
   while ((match = pattern.exec(text)) !== null) {
     if (match.index > last) nodes.push(text.slice(last, match.index));
-    if (match[1] !== undefined) nodes.push(<strong key={`${keyPrefix}-b${i}`}>{match[1]}</strong>);
-    else if (match[2] !== undefined) nodes.push(<em key={`${keyPrefix}-i${i}`}>{match[2]}</em>);
-    else if (match[3] !== undefined) nodes.push(<code key={`${keyPrefix}-c${i}`}>{match[3]}</code>);
-    else if (match[4] !== undefined)
+    if (match[1] !== undefined) {
+      nodes.push(<img key={`${keyPrefix}-img${i}`} src={match[2]} alt={match[1]} />);
+    } else if (match[3] !== undefined) {
+      nodes.push(<strong key={`${keyPrefix}-b${i}`}>{match[3]}</strong>);
+    } else if (match[4] !== undefined) {
+      nodes.push(<em key={`${keyPrefix}-i${i}`}>{match[4]}</em>);
+    } else if (match[5] !== undefined) {
+      nodes.push(<code key={`${keyPrefix}-c${i}`}>{match[5]}</code>);
+    } else if (match[6] !== undefined) {
       nodes.push(
-        <a key={`${keyPrefix}-a${i}`} href={match[5]}>
-          {match[4]}
+        <a key={`${keyPrefix}-a${i}`} href={match[7]}>
+          {match[6]}
         </a>
       );
+    }
     last = match.index + match[0].length;
     i += 1;
   }
@@ -136,7 +143,9 @@ export default function Markdown({ text }: { text: string }) {
       card.push(<p key={`p-${i}`}>{renderInline(block.text, `p${i}`)}</p>);
       return;
     }
-    const items = block.items.map((item, j) => <li key={`li-${i}-${j}`}>{renderInline(item, `li${i}${j}`)}</li>);
+    const items = block.items.map((item, j) => (
+      <li key={`li-${i}-${j}`}>{renderInline(item, `li${i}${j}`)}</li>
+    ));
     card.push(
       block.ordered ? (
         <ol key={`ol-${i}`}>{items}</ol>

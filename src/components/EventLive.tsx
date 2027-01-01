@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import ScoreHistory from "@/components/ScoreHistory";
+import Markdown from "@/components/Markdown";
+import WriteupEditor from "@/components/WriteupEditor";
 
 type Event = {
   id: string;
@@ -358,13 +360,10 @@ export default function EventLive({
                         <span className="solved-mark">&#10003; submitted</span>
                       )}
                     </h3>
-                    <textarea
-                      rows={5}
-                      placeholder="How did you solve it? (Markdown welcome)"
+                    <WriteupEditor
                       value={writeupDraft[c.id] ?? (existing?.content as string) ?? ""}
-                      onChange={(e) =>
-                        setWriteupDraft((d) => ({ ...d, [c.id]: e.target.value }))
-                      }
+                      onChange={(v) => setWriteupDraft((d) => ({ ...d, [c.id]: v }))}
+                      uploadPath={`${event.id}/${mySubTeamId}/${c.id}`}
                     />
                     <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem", alignItems: "center" }}>
                       <input
@@ -415,9 +414,7 @@ export default function EventLive({
                     </span>
                   </p>
                 )}
-                {w.content && (
-                  <p style={{ whiteSpace: "pre-wrap" }}>{String(w.content)}</p>
-                )}
+                {w.content && <Markdown text={String(w.content)} />}
                 {w.file_path &&
                   (userId ? (
                     <button className="ghost" onClick={() => downloadWriteup(w)}>

@@ -507,3 +507,10 @@ button.prog-finalize:hover { background: transparent; color: var(--danger); bord
 }
 .hero-event-live a, .hero-event-upcoming a { color: var(--accent); font-weight: 700; }
 .hero-event-live a:hover, .hero-event-upcoming a:hover { color: var(--accent-hover); }
+
+/* Write-up editor */
+.editor-toolbar { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.6rem; }
+.editor-toolbar button { padding: 0.25rem 0.65rem; font-size: 0.85rem; }
+.editor-counter { font-size: 0.8rem; margin-left: auto; }
+.editor-preview { border: 1px dashed var(--border); padding: 0.9rem; margin-bottom: 0.85rem; }
+main img { max-width: 100%; height: auto; }
