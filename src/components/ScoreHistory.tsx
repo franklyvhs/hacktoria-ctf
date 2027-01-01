@@ -18,9 +18,18 @@ const COLORS = [
   "#00cccc", "#d94dff",
 ];
 
+function formatTick(ms: number, withDate: boolean) {
+  const d = new Date(ms);
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (!withDate) return time;
+  const date = d.toLocaleDateString([], { month: "short", day: "numeric" });
+  return `${date} ${time}`;
+}
+
 /**
  * Score-over-time chart (pure SVG, no chart dependency).
- * X axis: event window (start to end), Y axis: cumulative points.
+ * X axis: event window (start to end) with time labels along the bottom.
+ * Y axis: cumulative points with the scale on the left, CTFd-style.
  * One line per sub-team, drawn from the solves timeline.
  */
 export default function ScoreHistory({
@@ -38,7 +47,7 @@ export default function ScoreHistory({
   subTeamName: (id: string) => string;
   mySubTeamId: string | null;
 }) {
-  const { lines, maxPoints, teams } = useMemo(() => {
+  const { lines, maxPoints, teams, xTicks, yTicks } = useMemo(() => {
     const pointsByChallenge = new Map(challenges.map((c) => [c.id, c.points]));
     const start = new Date(startsAt).getTime();
     const end = new Date(endsAt).getTime();
@@ -78,7 +87,15 @@ export default function ScoreHistory({
       });
     });
     l.sort((a, b) => (a.id === mySubTeamId ? -1 : b.id === mySubTeamId ? 1 : 0));
-    return { lines: l, maxPoints: max, teams: byTeam };
+
+    // Axis ticks: 5 time ticks between start and end; 5 point ticks.
+    const withDate = end - start >= 36 * 3600 * 1000;
+    const x = [0, 0.25, 0.5, 0.75, 1].map(
+      (f) => `${formatTick(start + f * (end - start), withDate)}`
+    );
+    const y = [1, 0.75, 0.5, 0.25, 0].map((f) => `${Math.round(max * f)}`);
+
+    return { lines: l, maxPoints: max, teams: byTeam, xTicks: x, yTicks: y };
   }, [solves, challenges, startsAt, endsAt, mySubTeamId]);
 
   if (!teams.size) return null;
@@ -86,28 +103,42 @@ export default function ScoreHistory({
   return (
     <section className="card">
       <h2>Score history</h2>
-      <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        style={{ width: "100%", height: "16rem", background: "var(--panel)" }}
-        role="img"
-        aria-label="Cumulative score per sub-team over the event"
-      >
-        {[0, 25, 50, 75, 100].map((y) => (
-          <line key={y} x1="0" y1={y} x2="100" y2={y} stroke="#333" strokeWidth="0.3" />
+      <div className="score-grid">
+        <div className="score-y-labels">
+          {yTicks.map((t) => (
+            <span key={t}>{t}</span>
+          ))}
+        </div>
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          style={{ width: "100%", height: "16rem", background: "var(--panel)" }}
+          role="img"
+          aria-label="Cumulative score per sub-team over the event"
+        >
+          {[0, 25, 50, 75, 100].map((y) => (
+            <line key={y} x1="0" y1={y} x2="100" y2={y} stroke="#333" strokeWidth="0.3" />
+          ))}
+          {lines.map((l, i) => (
+            <polyline
+              key={l.id}
+              points={l.pts}
+              fill="none"
+              stroke={COLORS[i % COLORS.length]}
+              strokeWidth={l.id === mySubTeamId ? "1" : "0.5"}
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+        </svg>
+      </div>
+      <div className="score-x-labels">
+        {xTicks.map((t, i) => (
+          <span key={i} style={{ textAlign: i === 0 ? "left" : i === xTicks.length - 1 ? "right" : "center" }}>
+            {t}
+          </span>
         ))}
-        {lines.map((l, i) => (
-          <polyline
-            key={l.id}
-            points={l.pts}
-            fill="none"
-            stroke={COLORS[i % COLORS.length]}
-            strokeWidth={l.id === mySubTeamId ? "1" : "0.5"}
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
-      </svg>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", marginTop: "0.5rem" }}>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", marginTop: "0.75rem" }}>
         {lines.map((l, i) => (
           <span key={l.id} className="muted" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
             <span
@@ -120,7 +151,6 @@ export default function ScoreHistory({
           </span>
         ))}
       </div>
-      <p className="muted">Max shown: {maxPoints} pts &middot; left edge = event start</p>
     </section>
   );
 }

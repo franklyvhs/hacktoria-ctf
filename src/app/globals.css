@@ -272,6 +272,20 @@ h2 { margin-bottom: 0.6rem; }
 .name-edit-row { display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .name-edit-row input { width: 11rem; }
 
+/* ---------- score history chart ---------- */
+.score-grid { display: flex; gap: 0.35rem; align-items: stretch; }
+.score-y-labels {
+  display: flex; flex-direction: column; justify-content: space-between;
+  align-items: flex-end; height: 16rem; width: 4.5rem; flex-shrink: 0;
+  color: var(--muted); font-size: 0.7rem; font-family: var(--font-text), monospace;
+  padding: 0.1rem 0;
+}
+.score-x-labels {
+  display: flex; margin-left: 4.85rem; margin-top: 0.35rem;
+  color: var(--muted); font-size: 0.7rem; font-family: var(--font-text), monospace;
+}
+.score-x-labels span { flex: 1; white-space: nowrap; }
+
 /* ---------- tables ---------- */
 table.scoreboard { width: 100%; border-collapse: collapse; }
 table.scoreboard th, table.scoreboard td {
