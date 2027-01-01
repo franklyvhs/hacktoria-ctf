@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import TeamManage from "@/components/TeamManage";
 import ChangeName from "@/components/ChangeName";
@@ -75,7 +76,11 @@ export default async function TeamPage({ params }: { params: { slug: string } })
 
   return (
     <>
-      <h1 className="kicker">// {team.name}</h1>
+      <h1 className="kicker">
+        // <Link href="/teams">Teams</Link>
+        <span className="sep"> / </span>
+        {team.name}
+      </h1>
 
       <section className="card team-header">
         {logoUrl ? (
