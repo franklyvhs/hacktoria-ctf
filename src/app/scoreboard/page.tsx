@@ -80,9 +80,6 @@ export default async function GlobalScoreboard() {
   return (
     <>
       <h1 className="kicker">// Scoreboard</h1>
-      <p className="muted">
-        Every squad&apos;s points across all events on the platform.
-      </p>
 
       {list.length ? (
         <div className="card" style={{ overflowX: "auto" }}>
