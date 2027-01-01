@@ -676,3 +676,12 @@ details.event-stats[open] > summary { margin-bottom: 0.75rem; }
 @media (max-width: 720px) {
   .event-thumb { width: 104px; }
 }
+
+/* Mobile dropdown: keep the Discord button's icon+label flex alignment */
+@media (max-width: 720px) {
+  nav.site-nav .nav-btn-ghost.cta-discord {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+}

@@ -29,8 +29,8 @@ export default function SiteNav() {
         <Link href="/events">Events</Link>
         <Link href="/teams">Teams</Link>
         <Link href="/scoreboard">Scoreboard</Link>
-        <Link href="/story">Story</Link>
         <Link href="/write-ups">Write-ups</Link>
+        <Link href="/story">Story</Link>
         <Link href="/faq">FAQ</Link>
         <a
           className="nav-social"

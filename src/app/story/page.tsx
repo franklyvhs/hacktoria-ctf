@@ -27,12 +27,6 @@ export default async function StoryPage() {
       </h1>
 
       <Markdown text={body} />
-
-      <p>
-        <Link href="/faq">How to play</Link>
-        {" "}&middot;{" "}
-        <Link href="/events">Browse the operations</Link>
-      </p>
     </>
   );
 }

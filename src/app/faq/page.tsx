@@ -29,12 +29,6 @@ export default async function FaqPage() {
       <h2>Frequently Asked Questions</h2>
 
       <Markdown text={body} />
-
-      <p>
-        <Link href="/events">Browse the events</Link>
-        {" "}&middot;{" "}
-        <Link href="/story">The story</Link>
-      </p>
     </>
   );
 }
