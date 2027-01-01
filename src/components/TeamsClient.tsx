@@ -55,7 +55,9 @@ export default function TeamsClient() {
 
   return (
     <>
-      {checkedAuth && !userId ? (
+      {!checkedAuth ? (
+        null
+      ) : !userId ? (
         <div className="card">
           <p className="muted">
             You need to be logged in first.{" "}
