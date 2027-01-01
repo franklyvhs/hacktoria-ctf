@@ -31,9 +31,14 @@ export default function TeamDirectory({ teams }: { teams: Team[] }) {
     });
   }, [supabase]);
 
+  // The viewer's own team always comes first; the rest keep name order.
+  const ordered = [...teams].sort((a, b) =>
+    (b.id === myTeamId ? 1 : 0) - (a.id === myTeamId ? 1 : 0)
+  );
+
   return (
     <div className="team-grid">
-      {teams.map((t) => (
+      {ordered.map((t) => (
         <a
           key={t.id}
           href={`/teams/${t.slug}`}
