@@ -78,5 +78,5 @@ When an event is finalized, its full record becomes public: the final scoreboard
 export function contentFor(rows: { key: string; content: string }[] | null, key: ContentKey): string {
   const row = rows?.find((r) => r.key === key);
   const text = row?.content?.trim();
-  return text ? row.content : DEFAULT_CONTENT[key].body;
+  return text && row ? row.content : DEFAULT_CONTENT[key].body;
 }
