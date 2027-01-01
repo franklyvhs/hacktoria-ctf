@@ -1,59 +1,72 @@
 /**
- * Hero background: an ops tracking map in the site style. Zoomed into the
- * Europe / North Africa / Middle East region rather than the whole globe.
- * Crossover of a cyber attack map and flight/maritime tracking:
+ * Hero background: an ops tracking map in the site style, zoomed into the
+ * Europe / North Africa / Middle East region. Crossover of a cyber attack
+ * map and flight/maritime tracking:
  * - dot-matrix land + faint lat/lon graticule
  * - attack arcs that fire from city to city with an impact ping at the target
  * - flowing flight lanes with planes flying along them
  * - cities glowing up and dimming down
  * All animation is CSS/SVG (no JS) and disables under prefers-reduced-motion.
  *
- * The land mask is a 72x30 grid (5 degrees per cell, equirectangular):
- * column 0 = 180W, row 0 = 85N. Deliberately low-res and stylized.
+ * Regional land mask: 2.5 degree cells, column 0 = 20W, row 0 = 72N.
+ * Hand-drawn at a resolution where coastlines are actually recognizable.
  */
 
-const LAND: Record<number, [number, number][]> = {
-  1: [[27, 29], [56, 57]],
-  2: [[8, 20], [24, 30], [44, 60]],
-  3: [[2, 20], [24, 29], [37, 63]],
-  4: [[1, 6], [8, 21], [32, 32], [36, 66]],
-  5: [[2, 5], [8, 21], [35, 66]],
-  6: [[8, 21], [33, 34], [39, 66]],
-  7: [[9, 22], [32, 38], [39, 64]],
-  8: [[11, 23], [32, 62]],
-  9: [[12, 24], [31, 39], [40, 63]],
-  10: [[13, 24], [31, 38], [39, 42], [43, 62]],
-  11: [[15, 23], [30, 38], [39, 43], [44, 61]],
-  12: [[15, 18], [29, 39], [40, 43], [44, 47], [48, 59]],
-  13: [[16, 18], [19, 22], [28, 39], [40, 42], [44, 46], [48, 56]],
-  14: [[17, 19], [27, 39], [44, 46], [49, 54]],
-  15: [[18, 20], [21, 23], [27, 38], [45, 45], [50, 53]],
-  16: [[18, 20], [21, 24], [28, 38], [50, 53]],
-  17: [[21, 25], [29, 38], [49, 56]],
-  18: [[21, 26], [30, 37], [49, 58]],
-  19: [[21, 27], [30, 36], [51, 57]],
-  20: [[21, 27], [30, 35], [37, 37], [59, 66]],
-  21: [[22, 27], [30, 34], [36, 37], [58, 66]],
-  22: [[22, 27], [31, 34], [58, 67]],
-  23: [[23, 27], [31, 33], [59, 67]],
-  24: [[24, 26], [31, 32], [61, 66]],
-  25: [[24, 26], [63, 65], [69, 70]],
-  26: [[25, 26], [69, 70]],
-  27: [[25, 26]],
-  28: [[26, 26]],
+const MASK = {
+  lonLeft: -20,
+  latTop: 72,
+  cellDeg: 2.5,
+  cols: 42,
+  rows: 34,
 };
 
-const COLS = 72;
-const ROWS = 30;
-const CELL = 10; // svg units per grid cell -> world is 720 x 300
+// row -> inclusive [startCol, endCol] land ranges
+const LAND: Record<number, [number, number][]> = {
+  0: [[16, 20], [22, 40]],
+  1: [[14, 40]],
+  2: [[13, 40]],
+  3: [[0, 2], [13, 40]],
+  4: [[9, 40]],
+  5: [[8, 40]],
+  6: [[5, 7], [11, 13], [17, 40]],
+  7: [[4, 9], [12, 40]],
+  8: [[4, 9], [10, 40]],
+  9: [[7, 40]],
+  10: [[6, 19], [25, 40]],
+  11: [[6, 11], [12, 15], [16, 19], [25, 27], [30, 40]],
+  12: [[4, 9], [12, 14], [16, 18], [19, 26], [30, 40]],
+  13: [[4, 9], [12, 13], [15, 17], [18, 26], [29, 40]],
+  14: [[3, 8], [12, 12], [15, 16], [19, 25], [28, 40]],
+  15: [[5, 12], [18, 40]],
+  16: [[5, 40]],
+  17: [[2, 21], [24, 26], [30, 40]],
+  18: [[2, 21], [24, 28], [32, 40]],
+  19: [[2, 21], [24, 28], [32, 40]],
+  20: [[2, 21], [24, 28], [32, 40]],
+  21: [[2, 21], [24, 28], [32, 39]],
+  22: [[2, 21], [24, 27], [33, 38]],
+  23: [[2, 21], [24, 26], [33, 38]],
+  24: [[2, 20], [34, 38]],
+  25: [[3, 20], [34, 38], [40, 40]],
+  26: [[4, 20], [35, 37]],
+  27: [[6, 21]],
+  28: [[9, 24]],
+  29: [[10, 24]],
+  30: [[11, 25]],
+  31: [[12, 25]],
+  32: [[12, 26]],
+  33: [[13, 26]],
+};
 
-// Zoomed view: roughly lon -38..88, lat 70..-15 (Europe down to the Sahara,
-// across to the Middle East). preserveAspectRatio slices to fill the hero.
-const VIEW = { x: 286, y: 30, w: 252, h: 176 };
+// Zoomed view (svg units; the world is 720 x 300 at 2 units per degree):
+// roughly lon 30W..110E, lat 63N..25S. Sliced edge to edge to fill the hero.
+const VIEW = { x: 300, y: 44, w: 280, h: 175 };
 
 const CITIES: { name: string; lat: number; lon: number }[] = [
   { name: "helsinki", lat: 60.17, lon: 24.94 },
   { name: "stockholm", lat: 59.33, lon: 18.07 },
+  { name: "oslo", lat: 59.91, lon: 10.75 },
+  { name: "copenhagen", lat: 55.68, lon: 12.57 },
   { name: "london", lat: 51.5, lon: -0.1 },
   { name: "amsterdam", lat: 52.37, lon: 4.9 },
   { name: "berlin", lat: 52.52, lon: 13.4 },
@@ -90,11 +103,12 @@ const LANES: { from: string; to: string; bow: number }[] = [
   { from: "helsinki", to: "paris", bow: -20 },
   { from: "istanbul", to: "dubai", bow: -16 },
   { from: "cairo", to: "lagos", bow: 12 },
+  { from: "oslo", to: "copenhagen", bow: -12 },
 ];
 
 function project(lat: number, lon: number): [number, number] {
-  const x = ((lon + 180) / 360) * COLS * CELL;
-  const y = ((85 - lat) / 145) * ROWS * CELL;
+  const x = (lon + 180) * 2;
+  const y = (85 - lat) * (300 / 145);
   return [x, y];
 }
 
@@ -112,25 +126,29 @@ function arc(from: [number, number], to: [number, number], bowPct: number): stri
 }
 
 export default function HeroMap() {
+  // Dot-matrix land from the regional mask.
   const dots: { x: number; y: number }[] = [];
   for (const [rowStr, ranges] of Object.entries(LAND)) {
     const row = Number(rowStr);
     for (const [start, end] of ranges) {
       for (let c = start; c <= end; c++) {
-        dots.push({ x: (c + 0.5) * CELL, y: (row + 0.5) * CELL });
+        const lon = MASK.lonLeft + (c + 0.5) * MASK.cellDeg;
+        const lat = MASK.latTop - (row + 0.5) * MASK.cellDeg;
+        const [x, y] = project(lat, lon);
+        dots.push({ x, y });
       }
     }
   }
 
   const cityPoints = new Map(CITIES.map((c) => [c.name, project(c.lat, c.lon)]));
 
-  // Graticule every 10 degrees, clipped by the SVG viewBox.
+  // Graticule every 10 degrees.
   const gridLines: { x1: number; y1: number; x2: number; y2: number }[] = [];
-  for (let c = 0; c <= COLS; c += 2) {
-    gridLines.push({ x1: c * CELL, y1: VIEW.y, x2: c * CELL, y2: VIEW.y + VIEW.h });
+  for (let x = VIEW.x - (VIEW.x % 20); x <= VIEW.x + VIEW.w; x += 20) {
+    gridLines.push({ x1: x, y1: VIEW.y, x2: x, y2: VIEW.y + VIEW.h });
   }
-  for (let r = 0; r <= ROWS; r += 2) {
-    gridLines.push({ x1: VIEW.x, y1: r * CELL, x2: VIEW.x + VIEW.w, y2: r * CELL });
+  for (let y = VIEW.y - (VIEW.y % 20); y <= VIEW.y + VIEW.h; y += 20) {
+    gridLines.push({ x1: VIEW.x, y1: y, x2: VIEW.x + VIEW.w, y2: y });
   }
 
   const lanes = LANES.map((lane, i) => ({
@@ -157,7 +175,7 @@ export default function HeroMap() {
 
         {/* dot-matrix land */}
         {dots.map((d, i) => (
-          <circle key={"d" + i} cx={d.x} cy={d.y} r={1.3} className="map-dot" />
+          <circle key={"d" + i} cx={d.x} cy={d.y} r={1.1} className="map-dot" />
         ))}
 
         {/* flight / shipping lanes */}
@@ -203,8 +221,8 @@ export default function HeroMap() {
           const [x, y] = project(c.lat, c.lon);
           return (
             <g key={c.name}>
-              <circle cx={x} cy={y} r={4.5} className="map-city-halo" style={{ animationDelay: (i * 0.7).toFixed(1) + "s" }} />
-              <circle cx={x} cy={y} r={1.7} className="map-city" style={{ animationDelay: (i * 0.7).toFixed(1) + "s" }} />
+              <circle cx={x} cy={y} r={5} className="map-city-halo" style={{ animationDelay: (i * 0.7).toFixed(1) + "s" }} />
+              <circle cx={x} cy={y} r={1.8} className="map-city" style={{ animationDelay: (i * 0.7).toFixed(1) + "s" }} />
             </g>
           );
         })}
