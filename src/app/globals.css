@@ -23,6 +23,9 @@ body {
   font-family: var(--font-text), ui-monospace, "JetBrains Mono", monospace;
   line-height: 1.6;
   overflow-x: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 h1, h2, h3 {
@@ -38,7 +41,7 @@ h1, h2, h3 {
   padding-right: 1rem;
 }
 
-main.wrap { padding-top: 2rem; padding-bottom: 2rem; }
+main.wrap { padding-top: 2rem; padding-bottom: 2rem; flex: 1 0 auto; display: flex; flex-direction: column; }
 
 /* ---------- header / footer ---------- */
 .site-header {
@@ -123,12 +126,12 @@ a:hover { color: var(--accent-hover); }
 
 /* ---------- full-screen animated homepage ---------- */
 .home-screen {
-  /* break out of the container to cover the viewport */
+  /* break out of the container and fill whatever height the header leaves */
   width: 100vw;
   margin-left: calc(50% - 50vw);
   margin-top: -2rem;
   margin-bottom: -2rem;
-  min-height: calc(100vh - 3.8rem);
+  flex: 1;
   display: flex;
   align-items: stretch;
 }
