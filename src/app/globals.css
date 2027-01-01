@@ -553,7 +553,10 @@ main img { max-width: 100%; height: auto; }
 }
 .hero-map svg { width: 100%; height: 100%; display: block; }
 .map-grid { stroke: rgba(128, 79, 255, 0.14); stroke-width: 0.5; }
-.map-dot { fill: rgba(151, 118, 255, 0.8); }
+.map-land {
+  fill: none; stroke: rgba(151, 118, 255, 0.95);
+  stroke-width: 0.72; stroke-linecap: round;
+}
 .map-lane {
   fill: none; stroke: rgba(0, 255, 255, 0.5); stroke-width: 1.2;
   stroke-dasharray: 2 6; animation: lane-flow 5s linear infinite;
@@ -570,18 +573,34 @@ main img { max-width: 100%; height: auto; }
   0%, 100% { opacity: 0; stroke-width: 1; }
   50% { opacity: 0.8; stroke-width: 2.5; }
 }
-/* attack arcs: draw from source to target, then fade; ping fires on arrival */
+/* attack arcs: faint route underneath, comet + arrowhead travel
+   from source to target (dashoffset eases forward along the path),
+   ping fires on arrival at 55% of the cycle */
+.map-arc-base {
+  fill: none; stroke: rgba(128, 79, 255, 0.22); stroke-width: 1;
+}
 .map-arc {
   fill: none; stroke: #804fff; stroke-width: 1.6; stroke-linecap: round;
-  stroke-dasharray: 100; animation: arc-fire 10s linear infinite;
+  stroke-dasharray: 14 400; animation: arc-fire 10s linear infinite;
   filter: drop-shadow(0 0 2px rgba(128, 79, 255, 0.9));
 }
 @keyframes arc-fire {
-  0% { stroke-dashoffset: 100; opacity: 0; }
+  0% { stroke-dashoffset: 114; opacity: 0; }
   8% { opacity: 1; }
-  55% { stroke-dashoffset: 0; opacity: 1; }
-  72% { stroke-dashoffset: 0; opacity: 0; }
-  100% { stroke-dashoffset: 0; opacity: 0; }
+  55% { stroke-dashoffset: -86; opacity: 1; }
+  62% { stroke-dashoffset: -86; opacity: 0; }
+  100% { stroke-dashoffset: -86; opacity: 0; }
+}
+.map-arrow {
+  fill: #ff00ff;
+  filter: drop-shadow(0 0 2px rgba(255, 0, 255, 0.7));
+  animation: arrow-fly 10s linear infinite;
+}
+@keyframes arrow-fly {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  55% { opacity: 1; }
+  62%, 100% { opacity: 0; }
 }
 .map-ping {
   fill: none; stroke: #ff00ff; stroke-width: 1.5;
@@ -590,13 +609,13 @@ main img { max-width: 100%; height: auto; }
   filter: drop-shadow(0 0 3px rgba(255, 0, 255, 0.7));
 }
 @keyframes ping-hit {
-  0%, 52% { transform: scale(0); opacity: 0; }
-  56% { transform: scale(0.4); opacity: 0.9; }
+  0%, 54% { transform: scale(0); opacity: 0; }
+  58% { transform: scale(0.4); opacity: 0.9; }
   95%, 100% { transform: scale(2.6); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .map-lane, .map-city, .map-city-halo, .map-arc, .map-ping { animation: none; }
+  .map-lane, .map-city, .map-city-halo, .map-arc, .map-ping, .map-arrow { animation: none; }
   .map-lane { stroke-dasharray: none; }
   .map-arc { stroke-dasharray: none; opacity: 0.5; }
-  .map-ping { display: none; }
+  .map-ping, .map-arrow { display: none; }
 }

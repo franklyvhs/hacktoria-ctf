@@ -1,66 +1,167 @@
 /**
- * Hero background: an ops tracking map in the site style, zoomed into the
- * Europe / North Africa / Middle East region. Crossover of a cyber attack
- * map and flight/maritime tracking:
+ * Hero background: an ops tracking map in the site style, covering
+ * Europe / North Africa / Middle East. Crossover of a cyber attack map
+ * and flight/maritime tracking:
  * - dot-matrix land + faint lat/lon graticule
- * - attack arcs that fire from city to city with an impact ping at the target
+ * - attack arcs that travel from source to target: a glowing comet with
+ *   an arrowhead riding the same path (animateMotion rotate="auto"), so
+ *   the arrow always points in the direction it is traveling
+ * - impact ping at the target on arrival
  * - flowing flight lanes with planes flying along them
  * - cities glowing up and dimming down
  * All animation is CSS/SVG (no JS) and disables under prefers-reduced-motion.
  *
- * Regional land mask: 2.5 degree cells, column 0 = 20W, row 0 = 72N.
- * Hand-drawn at a resolution where coastlines are actually recognizable.
+ * Land geometry is real: rasterized from Natural Earth 110m coastline data
+ * into 0.5 degree cells covering 25W..75E, 22N..72N, stored as compact
+ * run-length rows. Each row alternates water/land runs, starting with water.
+ * (Raster: 12,807 land cells -> one SVG path of dots, built once below.)
  */
 
-const MASK = {
-  lonLeft: -20,
-  latTop: 72,
-  cellDeg: 2.5,
-  cols: 42,
-  rows: 34,
-};
+const LON_LEFT = -25;
+const LAT_TOP = 72;
+const CELL = 0.5; // degrees per cell
+const COLS = 200;
+const ROWS = 100;
 
-// row -> inclusive [startCol, endCol] land ranges
-const LAND: Record<number, [number, number][]> = {
-  0: [[16, 20], [22, 40]],
-  1: [[14, 40]],
-  2: [[13, 40]],
-  3: [[0, 2], [13, 40]],
-  4: [[9, 40]],
-  5: [[8, 40]],
-  6: [[5, 7], [11, 13], [17, 40]],
-  7: [[4, 9], [12, 40]],
-  8: [[4, 9], [10, 40]],
-  9: [[7, 40]],
-  10: [[6, 19], [25, 40]],
-  11: [[6, 11], [12, 15], [16, 19], [25, 27], [30, 40]],
-  12: [[4, 9], [12, 14], [16, 18], [19, 26], [30, 40]],
-  13: [[4, 9], [12, 13], [15, 17], [18, 26], [29, 40]],
-  14: [[3, 8], [12, 12], [15, 16], [19, 25], [28, 40]],
-  15: [[5, 12], [18, 40]],
-  16: [[5, 40]],
-  17: [[2, 21], [24, 26], [30, 40]],
-  18: [[2, 21], [24, 28], [32, 40]],
-  19: [[2, 21], [24, 28], [32, 40]],
-  20: [[2, 21], [24, 28], [32, 40]],
-  21: [[2, 21], [24, 28], [32, 39]],
-  22: [[2, 21], [24, 27], [33, 38]],
-  23: [[2, 21], [24, 26], [33, 38]],
-  24: [[2, 20], [34, 38]],
-  25: [[3, 20], [34, 38], [40, 40]],
-  26: [[4, 20], [35, 37]],
-  27: [[6, 21]],
-  28: [[9, 24]],
-  29: [[10, 24]],
-  30: [[11, 25]],
-  31: [[12, 25]],
-  32: [[12, 26]],
-  33: [[13, 26]],
-};
+// Run-length land mask, rasterized from Natural Earth 110m data.
+// Row 0 = 71.75N, column 0 = 24.75W. Counts alternate water/land per row.
+const LAND_RLE: string[] = [
+  "0.5x148.8x25.8x4.2x",
+  "0.6x150.7x21.10x3.3x",
+  "2.4x92.12x48.7x18.12x3.2x",
+  "96.15x73.12x2.2x",
+  "0.3x85.24x1.2x56.2x11.11x2.3x",
+  "86.33x52.9x6.9x3.2x",
+  "84.41x32.2x8.1x4.11x5.8x4.",
+  "81.47x10.5x9.5x3.26x1.10x2.1x",
+  "79.52x7.6x4.48x4.",
+  "78.54x6.3x5.49x3.2x",
+  "77.55x7.3x2.50x4.2x",
+  "3.3x10.5x55.42x6.6x3.4x1.56x1.5x",
+  "2.19x53.21x4.21x11.69x",
+  "6.16x51.20x8.19x10.70x",
+  "3.18x51.21x6.21x3.4x4.69x",
+  "6.13x51.22x5.24x3.76x",
+  "8.7x53.22x5.105x",
+  "66.22x5.107x",
+  "63.23x6.108x",
+  "61.24x8.107x",
+  "60.25x8.107x",
+  "60.24x9.107x",
+  "60.25x8.107x",
+  "60.27x8.6x6.93x",
+  "61.26x20.93x",
+  "61.9x1.15x11.103x",
+  "61.7x4.12x13.103x",
+  "39.4x20.3x7.10x16.101x",
+  "38.4x31.10x16.101x",
+  "38.8x23.2x3.9x10.3x2.102x",
+  "38.7x21.5x4.8x9.108x",
+  "39.5x22.6x3.7x10.108x",
+  "39.7x20.4x2.3x1.3x13.108x",
+  "40.7x20.3x3.2x18.107x",
+  "34.4x3.7x19.3x14.2x4.110x",
+  "32.6x6.5x18.5x2.2x5.119x",
+  "31.7x6.6x17.133x",
+  "31.7x3.9x10.140x",
+  "31.6x4.12x6.141x",
+  "31.5x5.12x5.142x",
+  "31.2x7.12x6.142x",
+  "42.11x3.144x",
+  "40.8x5.147x",
+  "39.2x1.1x10.147x",
+  "50.150x",
+  "46.154x",
+  "42.3x2.153x",
+  "41.159x",
+  "43.157x",
+  "45.155x",
+  "46.78x2.25x5.44x",
+  "47.64x4.5x6.22x8.44x",
+  "48.62x7.3x5.22x9.44x",
+  "47.28x2.32x6.30x8.47x",
+  "47.28x5.28x9.3x5.19x9.47x",
+  "47.20x1.7x5.27x20.17x7.49x",
+  "47.19x5.5x5.26x22.16x7.48x",
+  "32.26x3.2x8.6x7.22x24.15x8.47x",
+  "32.24x12.1x2.7x8.20x27.12x10.45x",
+  "32.24x11.2x4.6x9.18x27.13x9.45x",
+  "32.24x11.2x5.8x7.17x9.7x11.14x8.1x2.42x",
+  "32.22x22.7x6.19x5.11x8.16x11.41x",
+  "32.19x15.3x9.7x4.9x4.3x3.41x7.1x1.42x",
+  "32.18x17.3x10.3x3.1x2.6x1.3x5.47x5.44x",
+  "32.18x17.2x12.2x7.6x7.46x8.43x",
+  "31.19x17.2x13.2x7.6x6.46x7.44x",
+  "31.19x32.1x8.5x7.45x10.42x",
+  "32.17x32.2x9.6x5.45x10.42x",
+  "32.17x26.6x12.3x1.1x6.44x10.42x",
+  "32.15x21.2x7.4x12.3x9.46x7.42x",
+  "37.9x10.4x1.11x22.2x9.14x1.34x1.45x",
+  "38.2x11.20x38.2x4.3x4.78x",
+  "38.2x8.24x50.78x",
+  "38.6x2.26x25.6x13.2x4.78x",
+  "37.34x44.2x5.78x",
+  "36.34x51.79x",
+  "35.37x49.79x",
+  "33.39x48.80x",
+  "32.45x15.2x26.80x",
+  "31.50x9.6x24.80x",
+  "31.50x9.10x19.81x",
+  "30.53x7.15x5.4x5.81x",
+  "31.55x4.110x",
+  "31.169x",
+  "31.115x5.49x",
+  "30.89x1.26x5.49x",
+  "28.87x1.3x1.27x5.48x",
+  "27.89x1.30x6.47x",
+  "24.93x4.27x6.46x",
+  "23.94x4.28x7.44x",
+  "23.95x4.28x7.4x3.36x",
+  "21.97x5.27x12.1x1.36x",
+  "21.98x4.27x2.1x9.1x2.35x",
+  "20.99x5.27x1.1x7.3x8.8x4.17x",
+  "20.100x4.29x6.4x21.16x",
+  "19.102x4.29x4.6x21.15x",
+  "18.103x6.39x20.14x",
+  "18.103x6.41x20.12x",
+  "17.105x6.41x20.11x",
+  "17.106x5.42x19.11x",
+];
 
-// Zoomed view (svg units; the world is 720 x 300 at 2 units per degree):
-// roughly lon 30W..110E, lat 63N..25S. Sliced edge to edge to fill the hero.
-const VIEW = { x: 300, y: 44, w: 280, h: 175 };
+function project(lat: number, lon: number): [number, number] {
+  const x = (lon - LON_LEFT) * 2;
+  const y = (LAT_TOP - lat) * 2;
+  return [x, y];
+}
+
+// Build the dot-matrix land path once: every land cell becomes one dot
+// (a tiny horizontal stroke with round linecaps reads as a dot).
+const LAND_PATH = (() => {
+  let d = "";
+  LAND_RLE.forEach((rle, row) => {
+    const lat = LAT_TOP - (row + 0.5) * CELL;
+    let col = 0;
+    let land = false;
+    const matches = rle.match(/\d+[.x]/g) ?? [];
+    for (const m of matches) {
+      const n = parseInt(m, 10);
+      if (land) {
+        for (let c = col; c < col + n && c < COLS; c++) {
+          const lon = LON_LEFT + (c + 0.5) * CELL;
+          const [x, y] = project(lat, lon);
+          d += `M${x.toFixed(1)} ${y.toFixed(1)}h.01`;
+        }
+      }
+      col += n;
+      land = !land;
+    }
+  });
+  return d;
+})();
+
+// SVG world: 200 x 100 units (2 units per degree), lon 25W..75E, lat 22N..72N.
+// Shown whole ("meet") so the geography is always readable edge to edge.
+const VIEW = { x: 0, y: 0, w: 200, h: 100 };
 
 const CITIES: { name: string; lat: number; lon: number }[] = [
   { name: "helsinki", lat: 60.17, lon: 24.94 },
@@ -73,27 +174,29 @@ const CITIES: { name: string; lat: number; lon: number }[] = [
   { name: "paris", lat: 48.85, lon: 2.35 },
   { name: "madrid", lat: 40.42, lon: -3.7 },
   { name: "rome", lat: 41.9, lon: 12.5 },
+  { name: "athens", lat: 37.98, lon: 23.73 },
   { name: "istanbul", lat: 41.0, lon: 28.98 },
   { name: "moscow", lat: 55.8, lon: 37.6 },
+  { name: "kyiv", lat: 50.45, lon: 30.52 },
   { name: "cairo", lat: 30.0, lon: 31.2 },
-  { name: "lagos", lat: 6.45, lon: 3.4 },
   { name: "dubai", lat: 25.2, lon: 55.27 },
   { name: "riyadh", lat: 24.7, lon: 46.7 },
-  { name: "mumbai", lat: 19.0, lon: 72.8 },
+  { name: "casablanca", lat: 33.6, lon: -7.6 },
 ];
 
-// Attack arcs: fire from city to city, impact ping at the target.
+// Attack arcs: comet travels from source to target, arrowhead leads it,
+// impact ping fires at the target on arrival.
 const ATTACKS: { from: string; to: string; dur: number; delay: number }[] = [
   { from: "london", to: "cairo", dur: 9, delay: 0 },
   { from: "paris", to: "istanbul", dur: 11, delay: 2 },
   { from: "berlin", to: "dubai", dur: 12, delay: 5 },
   { from: "helsinki", to: "moscow", dur: 7, delay: 1 },
-  { from: "madrid", to: "lagos", dur: 10, delay: 3 },
+  { from: "madrid", to: "athens", dur: 10, delay: 3 },
   { from: "rome", to: "riyadh", dur: 13, delay: 7 },
   { from: "amsterdam", to: "helsinki", dur: 8, delay: 4 },
   { from: "moscow", to: "dubai", dur: 12, delay: 9 },
   { from: "istanbul", to: "london", dur: 10, delay: 6 },
-  { from: "cairo", to: "mumbai", dur: 11, delay: 8 },
+  { from: "kyiv", to: "cairo", dur: 11, delay: 8 },
 ];
 
 // Flight / shipping lanes: continuously flowing dashes, planes on top.
@@ -102,15 +205,9 @@ const LANES: { from: string; to: string; bow: number }[] = [
   { from: "paris", to: "rome", bow: -18 },
   { from: "helsinki", to: "paris", bow: -20 },
   { from: "istanbul", to: "dubai", bow: -16 },
-  { from: "cairo", to: "lagos", bow: 12 },
+  { from: "cairo", to: "casablanca", bow: 12 },
   { from: "oslo", to: "copenhagen", bow: -12 },
 ];
-
-function project(lat: number, lon: number): [number, number] {
-  const x = (lon + 180) * 2;
-  const y = (85 - lat) * (300 / 145);
-  return [x, y];
-}
 
 function arc(from: [number, number], to: [number, number], bowPct: number): string {
   const [x1, y1] = from;
@@ -126,28 +223,14 @@ function arc(from: [number, number], to: [number, number], bowPct: number): stri
 }
 
 export default function HeroMap() {
-  // Dot-matrix land from the regional mask.
-  const dots: { x: number; y: number }[] = [];
-  for (const [rowStr, ranges] of Object.entries(LAND)) {
-    const row = Number(rowStr);
-    for (const [start, end] of ranges) {
-      for (let c = start; c <= end; c++) {
-        const lon = MASK.lonLeft + (c + 0.5) * MASK.cellDeg;
-        const lat = MASK.latTop - (row + 0.5) * MASK.cellDeg;
-        const [x, y] = project(lat, lon);
-        dots.push({ x, y });
-      }
-    }
-  }
-
   const cityPoints = new Map(CITIES.map((c) => [c.name, project(c.lat, c.lon)]));
 
   // Graticule every 10 degrees.
   const gridLines: { x1: number; y1: number; x2: number; y2: number }[] = [];
-  for (let x = VIEW.x - (VIEW.x % 20); x <= VIEW.x + VIEW.w; x += 20) {
+  for (let x = VIEW.x; x <= VIEW.x + VIEW.w; x += 20) {
     gridLines.push({ x1: x, y1: VIEW.y, x2: x, y2: VIEW.y + VIEW.h });
   }
-  for (let y = VIEW.y - (VIEW.y % 20); y <= VIEW.y + VIEW.h; y += 20) {
+  for (let y = VIEW.y; y <= VIEW.y + VIEW.h; y += 20) {
     gridLines.push({ x1: VIEW.x, y1: y, x2: VIEW.x + VIEW.w, y2: y });
   }
 
@@ -167,16 +250,17 @@ export default function HeroMap() {
 
   return (
     <div className="hero-map" aria-hidden="true">
-      <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="xMidYMid slice">
+      <svg
+        viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
+        preserveAspectRatio="xMidYMid meet"
+      >
         {/* faint lat/lon graticule */}
         {gridLines.map((g, i) => (
           <line key={"g" + i} x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2} className="map-grid" />
         ))}
 
-        {/* dot-matrix land */}
-        {dots.map((d, i) => (
-          <circle key={"d" + i} cx={d.x} cy={d.y} r={1.1} className="map-dot" />
-        ))}
+        {/* dot-matrix land (real coastlines) */}
+        <path d={LAND_PATH} className="map-land" />
 
         {/* flight / shipping lanes */}
         {lanes.map((l) => (
@@ -197,15 +281,32 @@ export default function HeroMap() {
           </g>
         ))}
 
-        {/* attack arcs + impact pings at the targets */}
+        {/* attack arcs: faint route + traveling comet + arrowhead + impact ping */}
         {attacks.map((a) => (
           <g key={a.id}>
+            <path d={a.d} className="map-arc-base" />
             <path
               d={a.d}
               className="map-arc"
               pathLength={100}
               style={{ animationDuration: a.dur + "s", animationDelay: a.delay + "s" }}
             />
+            <g
+              className="map-arrow"
+              style={{ animationDuration: a.dur + "s", animationDelay: a.delay + "s" }}
+            >
+              <path d="M2.6,0 L-2,1.9 L-1,0 L-2,-1.9 Z" />
+              <animateMotion
+                dur={a.dur + "s"}
+                begin={a.delay + "s"}
+                repeatCount="indefinite"
+                rotate="auto"
+                path={a.d}
+                keyPoints="0;1;1"
+                keyTimes="0;0.55;1"
+                calcMode="linear"
+              />
+            </g>
             <circle
               cx={a.target[0]}
               cy={a.target[1]}
