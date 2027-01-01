@@ -32,6 +32,8 @@ export default async function WriteupPage({ params }: { params: { id: string } }
   const team = Array.isArray(writeup.teams) ? writeup.teams[0] : writeup.teams;
   const event = ev as Row | null;
   if (!event || event.status !== "finalized") notFound();
+  // Denied write-ups are admin-only; the public link goes quiet.
+  if (writeup.grade === "denied") notFound();
   const squad = Array.isArray(writeup.squads) ? writeup.squads[0] : writeup.squads;
   const teamName = (team?.name as string) ?? null;
   const author = (squad?.name as string) ?? teamName ?? "Unknown squad";
@@ -54,10 +56,8 @@ export default async function WriteupPage({ params }: { params: { id: string } }
         </p>
         {writeup.grade && (
           <p>
-            <span className={writeup.grade === "denied" ? "muted" : "solved-mark"}>
-              {writeup.grade === "denied"
-                ? "Denied: no bonus"
-                : `Graded: ${String(writeup.grade)} (+${String(writeup.bonus_points)} pts)`}
+            <span className="solved-mark">
+              Graded: {String(writeup.grade)} (+{String(writeup.bonus_points)} pts)
             </span>
           </p>
         )}

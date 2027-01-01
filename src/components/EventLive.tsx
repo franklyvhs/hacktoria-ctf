@@ -421,10 +421,12 @@ export default function EventLive({
         </>
       )}
 
-      {event.status === "finalized" && writeups.length > 0 && (
+      {event.status === "finalized" && writeups.some((w) => w.grade !== "denied") && (
         <>
           <h2>Write-ups</h2>
-          {writeups.map((w) => {
+          {writeups
+            .filter((w) => w.grade !== "denied")
+            .map((w) => {
             return (
               <section key={w.id} className="card">
                 <h3>

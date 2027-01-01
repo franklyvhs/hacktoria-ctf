@@ -29,11 +29,14 @@ export default async function WriteupsPage({
   const { data: writeupRows } = await supabase
     .from("write_ups")
     .select(
-      "id, content, created_at, events!inner(id, name, slug, status), teams(name), squads(name)"
+      "id, content, created_at, grade, events!inner(id, name, slug, status), teams(name), squads(name)"
     )
     .eq("events.status", "finalized")
     .order("created_at", { ascending: false });
-  const writeups = (writeupRows ?? []) as unknown as Row[];
+  // Denied write-ups stay in the admin record but not in the public library.
+  const writeups = ((writeupRows ?? []) as unknown as Row[]).filter(
+    (w) => w.grade !== "denied"
+  );
 
   const { data: eventRows } = await supabase
     .from("events")
