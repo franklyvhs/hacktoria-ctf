@@ -62,12 +62,25 @@ nav {
 nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
 nav a:hover { color: var(--accent-hover); }
 .nav-button { font-size: 0.9rem; padding: 0.2rem 0.6rem; }
-
-.site-footer {
-  border-top: 1px solid var(--border);
-  color: var(--muted); text-align: center;
-  padding-top: 1.5rem; padding-bottom: 1.5rem; font-size: 0.85rem;
-  margin-top: 4rem;
+.nav-btn, .nav-btn-ghost {
+  display: inline-block;
+  padding: 0.35rem 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  font-family: var(--font-heading), "Chakra Petch", sans-serif;
+  letter-spacing: 0.04em;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.nav-btn { background: var(--brand); color: #ffffff; }
+.nav-btn:hover {
+  background: var(--brand-dark); color: #ffffff;
+  box-shadow: 0 0 14px rgba(128, 79, 255, 0.45);
+}
+.nav-btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.nav-btn-ghost:hover {
+  color: var(--accent); border-color: var(--accent);
+  box-shadow: 0 0 14px rgba(0, 255, 255, 0.15);
 }
 
 h1 { margin-bottom: 0.5rem; }
@@ -113,13 +126,19 @@ a:hover { color: var(--accent-hover); }
   width: 100vw;
   margin-left: calc(50% - 50vw);
   margin-top: -2rem;
-  min-height: calc(100vh - 4.2rem);
+  margin-bottom: -2rem;
+  min-height: calc(100vh - 3.8rem);
   display: flex;
-  align-items: center;
+  align-items: stretch;
 }
 .hero {
   position: relative;
+  flex: 1;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   padding: 4rem 1rem;
   overflow: hidden;

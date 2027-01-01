@@ -31,7 +31,7 @@ export default function NavAuth() {
   if (state === "in") {
     return (
       <>
-        <Link href="/teams">Team</Link>
+        <Link href="/teams" className="nav-link">Team</Link>
         <button className="ghost nav-button" onClick={logout}>
           Log out
         </button>
@@ -41,8 +41,8 @@ export default function NavAuth() {
   if (state === "out") {
     return (
       <>
-        <Link href="/login">Login</Link>
-        <Link href="/teams">Register</Link>
+        <Link href="/login" className="nav-btn">Login</Link>
+        <Link href="/teams" className="nav-btn nav-btn-ghost">Register</Link>
       </>
     );
   }

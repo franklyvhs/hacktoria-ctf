@@ -53,11 +53,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         <main className="wrap">{children}</main>
-        <footer className="site-footer">
-          <div className="wrap">
-            <p>Hacktoria &middot; ctf.hacktoria.com &middot; Story Driven OSINT Capture the Flag</p>
-          </div>
-        </footer>
       </body>
     </html>
   );
