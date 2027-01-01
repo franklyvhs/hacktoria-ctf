@@ -103,6 +103,14 @@ h1 { margin-bottom: 0.5rem; }
 a { color: var(--accent); }
 a:hover { color: var(--accent-hover); }
 
+/* ---------- site-wide text rhythm ---------- */
+p { margin-bottom: 1rem; }
+.card > :last-child, .card p:last-child, section > :last-child { margin-bottom: 0; }
+h2 { margin-bottom: 0.6rem; }
+.form-row { display: flex; gap: 0.5rem; align-items: stretch; }
+.form-row input { flex: 1; min-width: 0; }
+.form-row button { white-space: nowrap; }
+
 /* ---------- dossier panel: sharp corners + targeting brackets ---------- */
 .card {
   position: relative;
