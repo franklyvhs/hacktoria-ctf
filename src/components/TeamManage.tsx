@@ -57,9 +57,9 @@ export default function TeamManage({ team }: { team: Team }) {
       report("error", "Logo must be under 512 KB.");
       return;
     }
-    // Downscale to a small WebP thumbnail in the browser: profile images are
-    // displayed at a few rem, so a 256px square is plenty and keeps every
-    // page loading tiny images instead of full-size uploads.
+    // Convert in the browser to a 250x250 square WebP (center-cropped):
+    // profile images are displayed at a few rem, so a small square is
+    // plenty and keeps every page loading tiny images.
     const thumb = await makeThumb(file);
     if (!thumb) {
       report("error", "Could not process that image.");
@@ -90,14 +90,20 @@ export default function TeamManage({ team }: { team: Team }) {
   async function makeThumb(file: File): Promise<Blob | null> {
     try {
       const bitmap = await createImageBitmap(file);
-      const size = 256;
-      const scale = Math.min(size / bitmap.width, size / bitmap.height, 1);
-      const w = Math.max(1, Math.round(bitmap.width * scale));
-      const h = Math.max(1, Math.round(bitmap.height * scale));
+      const size = 250; // square, center-cropped
+      const scale = Math.max(size / bitmap.width, size / bitmap.height);
+      const w = bitmap.width * scale;
+      const h = bitmap.height * scale;
       const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      canvas.getContext("2d")?.drawImage(bitmap, 0, 0, w, h);
+      canvas.width = size;
+      canvas.height = size;
+      canvas.getContext("2d")?.drawImage(
+        bitmap,
+        (size - w) / 2,
+        (size - h) / 2,
+        w,
+        h
+      );
       bitmap.close();
       return await new Promise((resolve) =>
         canvas.toBlob((b) => resolve(b), "image/webp", 0.85)
@@ -140,7 +146,7 @@ export default function TeamManage({ team }: { team: Team }) {
         }}
       />
       <button className="ghost" onClick={() => fileInput.current?.click()}>
-        Upload logo (PNG/JPEG/WebP, max 512 KB)
+        Upload logo (PNG/JPEG/WebP, max 512 KB — scaled to a 250x250 square)
       </button>
       {message && <p className={messageKind === "error" ? "error" : "success"}>{message}</p>}
     </section>
