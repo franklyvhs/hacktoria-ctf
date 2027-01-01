@@ -142,5 +142,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
+  if (action === "remove_event_image") {
+    const { error } = await supabase
+      .from("events")
+      .update({ image_path: null })
+      .eq("id", body.event_id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true });
+  }
+
   return NextResponse.json({ error: "Unknown action" }, { status: 400 });
 }
