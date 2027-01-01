@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import EventStatus from "@/components/EventStatus";
 
 export const dynamic = "force-dynamic";
 
@@ -18,17 +19,19 @@ export default async function EventsArchive() {
         <span className="sep"> / </span>
         events
       </h1>
-      {events?.map((e) => (
-        <div key={e.slug} className="card">
-          <h2>
-            <Link href={`/events/${e.slug}`}>{e.name}</Link>
-          </h2>
-          <p className="muted">
-            {new Date(e.starts_at).toLocaleDateString()} &middot; {e.status}
-          </p>
-        </div>
-      ))}
-      {!events?.length && <p className="muted">No events yet. The first one is coming soon.</p>}
+      <div className="events-list">
+        {events?.map((e) => (
+          <div key={e.slug} className="card">
+            <h2>
+              <Link href={`/events/${e.slug}`}>{e.name}</Link>
+            </h2>
+            <p className="muted event-meta">
+              {new Date(e.starts_at).toLocaleDateString()} &middot; <EventStatus status={e.status} />
+            </p>
+          </div>
+        ))}
+        {!events?.length && <p className="muted">No events yet. The first one is coming soon.</p>}
+      </div>
     </>
   );
 }

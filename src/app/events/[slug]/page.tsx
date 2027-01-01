@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import EventLive from "@/components/EventLive";
+import EventStatus from "@/components/EventStatus";
 
 export default async function EventPage({ params }: { params: { slug: string } }) {
   const supabase = createClient();
@@ -20,7 +21,9 @@ export default async function EventPage({ params }: { params: { slug: string } }
     .eq("published", true)
     .order("created_at");
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   return (
     <>
@@ -31,9 +34,9 @@ export default async function EventPage({ params }: { params: { slug: string } }
         <span className="sep"> / </span>
         {event.name}
       </h1>
-      <p className="muted">
-        {new Date(event.starts_at).toLocaleString()} &mdash;{" "}
-        {new Date(event.ends_at).toLocaleString()} &middot; {event.status}
+      <p className="muted event-meta">
+        {new Date(event.starts_at).toLocaleString()} &rarr;{" "}
+        {new Date(event.ends_at).toLocaleString()} &middot; <EventStatus status={event.status} />
       </p>
       {event.briefing && (
         <section className="card">

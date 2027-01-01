@@ -412,3 +412,46 @@ button.ghost:hover { color: var(--accent); border-color: var(--accent); backgrou
   color: var(--accent);
   font-weight: 600;
 }
+
+/* Event status badges (site-wide, public + admin) */
+.status { display: inline-flex; align-items: center; gap: 0.45em; font-weight: 600; white-space: nowrap; }
+.status .status-dot { width: 0.55em; height: 0.55em; border-radius: 50%; background: currentColor; box-shadow: 0 0 5px currentColor; animation: status-glow 2.6s ease-in-out infinite; }
+@keyframes status-glow {
+  0%, 100% { opacity: 0.7; box-shadow: 0 0 4px currentColor; }
+  50% { opacity: 1; box-shadow: 0 0 9px currentColor; }
+}
+.status-draft { color: #4da3ff; }
+.status-live { color: #2bd97c; }
+.status-writeups { color: #ffd54d; }
+.status-finalized { color: #ff4d6d; }
+
+/* Events archive spacing */
+.events-list { display: flex; flex-direction: column; gap: 1.25rem; margin-top: 1.25rem; }
+.events-list h2 { margin: 0 0 0.5rem; }
+.event-meta { margin-bottom: 0; }
+
+/* Admin: sidebar pages */
+.admin-layout { display: grid; grid-template-columns: 11rem 1fr; gap: 2rem; align-items: start; }
+.admin-nav { display: flex; flex-direction: column; gap: 0.4rem; position: sticky; top: 2rem; }
+.admin-nav a { color: var(--muted); text-decoration: none; padding: 0.45rem 0.8rem; border: 1px solid var(--border); }
+.admin-nav a:hover { color: var(--accent); border-color: var(--accent); }
+.admin-nav a.on { color: var(--accent); border-color: var(--brand); font-weight: 600; }
+@media (max-width: 720px) {
+  .admin-layout { grid-template-columns: 1fr; }
+  .admin-nav { position: static; flex-direction: row; flex-wrap: wrap; }
+}
+
+/* Admin: event status progression */
+.status-progress { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
+.prog-arrow { color: var(--muted); font-size: 1.15rem; }
+button.prog-live { background: transparent; color: #2bd97c; border: 1px solid #2bd97c; }
+button.prog-live:hover { background: transparent; color: #2bd97c; border-color: #2bd97c; box-shadow: 0 0 12px rgba(43, 217, 124, 0.35); }
+button.prog-writeups { background: transparent; color: #ffd54d; border: 1px solid #ffd54d; }
+button.prog-writeups:hover { background: transparent; color: #ffd54d; border-color: #ffd54d; box-shadow: 0 0 12px rgba(255, 213, 77, 0.35); }
+button.prog-finalize { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+button.prog-finalize:hover { background: transparent; color: var(--danger); border-color: var(--danger); box-shadow: 0 0 12px rgba(255, 77, 109, 0.35); }
+
+/* Admin: write-up tables */
+.writeup-actions { display: flex; gap: 0.4rem; justify-content: flex-end; flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: reduce) { .status .status-dot { animation: none; } }
