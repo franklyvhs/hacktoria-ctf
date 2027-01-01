@@ -145,9 +145,10 @@ export default function TeamManage({ team }: { team: Team }) {
           if (fileInput.current) fileInput.current.value = "";
         }}
       />
-      <button className="ghost" onClick={() => fileInput.current?.click()}>
-        Upload logo (PNG/JPEG/WebP, max 512 KB — scaled to a 250x250 square)
-      </button>
+      <p className="muted" style={{ fontSize: "0.85rem" }}>
+        PNG, JPEG or WebP, max 512 KB. Logos are scaled to a 250x250 square.
+      </p>
+      <button onClick={() => fileInput.current?.click()}>Upload logo</button>
       {message && <p className={messageKind === "error" ? "error" : "success"}>{message}</p>}
     </section>
     </>
