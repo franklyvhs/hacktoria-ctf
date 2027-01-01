@@ -258,7 +258,7 @@ textarea {
 /* ---------- team profile + directory ---------- */
 .team-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 1rem;
 }
 .team-card {
@@ -305,7 +305,8 @@ table.scoreboard td.score-points {
 
 /* ---------- teams directory: your team ---------- */
 .team-card-mine { border-color: var(--accent); box-shadow: 0 0 18px rgba(0, 255, 255, 0.12); }
-.badge-mine { margin-left: 0.5rem; }
+.badge-mine { margin-left: 0.5rem; white-space: nowrap; vertical-align: middle; }
+.team-card strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- score history chart ---------- */
 .score-grid { display: flex; gap: 0.35rem; align-items: stretch; }
