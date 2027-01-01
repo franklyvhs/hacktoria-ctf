@@ -210,14 +210,20 @@ export default function AdminClient() {
       </nav>
 
       {tab === "events" && (<>
-      <h2>{editingId ? `Edit event: ${eventForm.name || "(unnamed)"}` : "New event"}</h2>
+      <h2>Events</h2>
+      <select value={editingId ?? ""}
+        onChange={(e) => {
+          const id = e.target.value;
+          if (!id) { startCreate(); return; }
+          const ev = events.find((x) => x.id === id);
+          if (ev) startEdit(ev);
+        }}>
+        <option value="">New event</option>
+        {events.map((e) => <option key={e.id} value={e.id}>Edit: {e.name} ({e.status})</option>)}
+      </select>
+
       <section className="card">
-        {editingId && (
-          <p className="muted">
-            Editing an existing event.{" "}
-            <button className="ghost" onClick={startCreate}>Start a new event instead</button>
-          </p>
-        )}
+        <h3>{editingId ? `Editing: ${eventForm.name || "(unnamed)"}` : "Create a new event"}</h3>
         <div className="form-row">
           <input placeholder="Slug (url, e.g. operation-coldtrail)" value={eventForm.slug}
             onChange={(e) => setEventForm({ ...eventForm, slug: e.target.value })} />
@@ -250,39 +256,38 @@ export default function AdminClient() {
           <input type="number" style={{ width: "4.5rem" }} value={eventForm.writeup_bonus_perfect}
             onChange={(e) => setEventForm({ ...eventForm, writeup_bonus_perfect: Number(e.target.value) })} />
         </label>
-        <button onClick={saveEvent}>{editingId ? "Save event" : "Create event"}</button>
+        <div className="form-row">
+          <button onClick={saveEvent}>{editingId ? "Save changes" : "Create event"}</button>
+          {editingId && <button className="ghost" onClick={startCreate}>Discard, start a new event</button>}
+        </div>
       </section>
 
-      <h2>Events</h2>
-      <section className="card">
-        <select value={editingId ?? ""} onChange={(e) => { const ev = events.find((x) => x.id === e.target.value); if (ev) startEdit(ev); }}>
-          <option value="">Select event</option>
-          {events.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-        </select>
-
-        {(() => {
-          const ev = events.find((x) => x.id === editingId);
-          if (!ev) return null;
-          return (
-            <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", marginTop: "1rem", flexWrap: "wrap" }}>
-              <strong style={{ flex: "1 1 12rem" }}>{ev.name}</strong>
-              <span className="muted">
-                {ev.status} &middot; {formatDate(ev.starts_at)} &rarr; {formatDate(ev.ends_at)}
-              </span>
-              <button className="ghost" onClick={() => { setChallengeEventId(ev.id); setTab("challenges"); }}>
-                Challenges ({challenges.filter((c) => c.event_id === ev.id).length})
-              </button>
-              <button className="ghost" onClick={() => call({ action: "set_status", event_id: ev.id, status: "live" }, "Event is live")}>Live</button>
-              <button className="ghost" onClick={() => call({ action: "set_status", event_id: ev.id, status: "writeups" }, "Write-ups window open")}>Write-ups</button>
-              <button className="ghost" onClick={() => { if (confirm(`Finalize "${ev.name}"? Players can no longer submit.`)) call({ action: "set_status", event_id: ev.id, status: "finalized" }, "Event finalized"); }}>Finalize</button>
-            </div>
-          );
-        })()}
-
-        {events.length > 0 && !editingId && <p className="muted">Pick an event above to edit it: the form at the top fills in. The box above always starts a fresh event.</p>}
-        {!events.length && <p className="muted">No events yet. Create the first one in the box above.</p>}
-      </section>
-
+      {editingId && (() => {
+        const ev = events.find((x) => x.id === editingId);
+        if (!ev) return null;
+        return (
+          <>
+            <p className="muted">
+              Status: <strong>{ev.status}</strong> &middot; {formatDate(ev.starts_at)} &rarr; {formatDate(ev.ends_at)}
+            </p>
+            <section className="card">
+              <h3>Run this event</h3>
+              <div className="form-row">
+                <button className="ghost" disabled={ev.status === "live"}
+                  onClick={() => call({ action: "set_status", event_id: ev.id, status: "live" }, "Event is live")}>Go live</button>
+                <button className="ghost" disabled={ev.status === "writeups"}
+                  onClick={() => call({ action: "set_status", event_id: ev.id, status: "writeups" }, "Write-ups window open")}>Open write-ups</button>
+                <button className="ghost" disabled={ev.status === "finalized"}
+                  onClick={() => { if (confirm(`Finalize "${ev.name}"? Players can no longer submit.`)) call({ action: "set_status", event_id: ev.id, status: "finalized" }, "Event finalized"); }}>Finalize</button>
+                <button className="ghost" onClick={() => { setChallengeEventId(ev.id); setTab("challenges"); }}>
+                  Challenges ({challenges.filter((c) => c.event_id === ev.id).length})
+                </button>
+              </div>
+              <p className="muted">Go live: players can submit answers. Open write-ups: the event is over and write-ups can be graded. Finalize: closes the event and makes its record public.</p>
+            </section>
+          </>
+        );
+      })()}
       </>)}
 
       {tab === "challenges" && (<>
