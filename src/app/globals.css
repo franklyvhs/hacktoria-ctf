@@ -494,3 +494,16 @@ button.prog-finalize:hover { background: transparent; color: var(--danger); bord
 .hero-event-upcoming { color: #4da3ff; }
 .hero-event-live a, .hero-event-upcoming a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .hero-event .status-dot { animation: none; } }
+
+/* Homepage event line: clean badge-free look, slightly larger, standard link colors */
+.hero-event { font-size: 1.15rem; margin: -0.75rem auto 2.25rem; }
+.hero-event-live, .hero-event-upcoming {
+  border: none;
+  padding: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+.hero-event-live a, .hero-event-upcoming a { color: var(--accent); font-weight: 700; }
+.hero-event-live a:hover, .hero-event-upcoming a:hover { color: var(--accent-hover); }
