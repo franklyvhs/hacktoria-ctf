@@ -119,7 +119,7 @@ export default async function TeamPage({ params }: { params: { slug: string } })
         </ul>
       </section>
 
-      {viewerIsMember && <Squads teamId={String(team.id)} isAdmin={viewerIsAdmin} />}
+      <Squads teamId={String(team.id)} isAdmin={viewerIsAdmin} isMember={viewerIsMember} />
 
       {viewerIsAdmin && (
         <TeamManage

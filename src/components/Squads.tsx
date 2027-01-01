@@ -8,14 +8,24 @@ import { createClient } from "@/lib/supabase/client";
 type Row = Record<string, any>;
 
 /**
- * Team page: the team's squads. Squads organize a team in general (not per
- * event). Any member joins a squad with a button; joining a new squad
- * automatically leaves the old one. Only team admins create or rename squads.
+ * Team page: the team's squads with their members, drawn like a directory
+ * listing. Squads organize a team in general (not per event). Members join
+ * a squad with a button; joining a new squad automatically leaves the old
+ * one. Only team admins create or rename squads. Visible to everyone; the
+ * join/create/rename controls only appear for team members and admins.
  */
-export default function Squads({ teamId, isAdmin }: { teamId: string; isAdmin: boolean }) {
+export default function Squads({
+  teamId,
+  isAdmin,
+  isMember,
+}: {
+  teamId: string;
+  isAdmin: boolean;
+  isMember: boolean;
+}) {
   const supabase = useMemo(() => createClient(), []);
   const [squads, setSquads] = useState<Row[]>([]);
-  const [memberCounts, setMemberCounts] = useState<Record<string, number>>({});
+  const [membersBySquad, setMembersBySquad] = useState<Record<string, string[]>>({});
   const [mySquadId, setMySquadId] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
   const [msg, setMsg] = useState("");
@@ -34,30 +44,41 @@ export default function Squads({ teamId, isAdmin }: { teamId: string; isAdmin: b
       .order("created_at");
     const rows = (subRes.data ?? []) as unknown as Row[];
     setSquads(rows);
-
-    // Member counts: optional, some RLS setups hide other members' rows.
-    const counts: Record<string, number> = {};
-    if (rows.length) {
-      const mRes = await supabase
-        .from("squad_members")
-        .select("sub_team_id")
-        .in("sub_team_id", rows.map((s) => s.id));
-      if (!mRes.error) {
-        for (const m of (mRes.data ?? []) as unknown as Row[]) {
-          counts[m.sub_team_id] = (counts[m.sub_team_id] ?? 0) + 1;
-        }
-      }
+    if (!rows.length) {
+      setMembersBySquad({});
+      setMySquadId(null);
+      return;
     }
-    setMemberCounts(counts);
 
-    if (user && rows.length) {
-      const myRes = await supabase
-        .from("squad_members")
-        .select("sub_team_id")
-        .eq("user_id", user.id)
-        .in("sub_team_id", rows.map((s) => s.id));
-      const mine = (myRes.data ?? []) as unknown as Row[];
-      setMySquadId(mine.length ? mine[0].sub_team_id : null);
+    // Squad members are public (squad_members + profiles are readable).
+    const mRes = await supabase
+      .from("squad_members")
+      .select("sub_team_id, user_id, joined_at")
+      .in("sub_team_id", rows.map((s) => s.id))
+      .order("joined_at");
+    const memberRows = (mRes.data ?? []) as unknown as Row[];
+
+    const userIds = Array.from(new Set(memberRows.map((m) => m.user_id)));
+    const names: Record<string, string> = {};
+    if (userIds.length) {
+      const pRes = await supabase
+        .from("profiles")
+        .select("id, display_name")
+        .in("id", userIds);
+      for (const p of (pRes.data ?? []) as unknown as Row[]) names[p.id] = p.display_name;
+    }
+
+    const bySquad: Record<string, string[]> = {};
+    for (const m of memberRows) {
+      const list = bySquad[m.sub_team_id] ?? [];
+      list.push(names[m.user_id] ?? "Unknown");
+      bySquad[m.sub_team_id] = list;
+    }
+    setMembersBySquad(bySquad);
+
+    if (user) {
+      const mine = memberRows.find((m) => m.user_id === user.id);
+      setMySquadId(mine ? mine.sub_team_id : null);
     } else {
       setMySquadId(null);
     }
@@ -141,24 +162,37 @@ export default function Squads({ teamId, isAdmin }: { teamId: string; isAdmin: b
         </p>
         {squads.map((s) => {
           const isMine = s.id === mySquadId;
+          const members = membersBySquad[s.id] ?? [];
           return (
-            <div key={s.id} className="form-row" style={{ alignItems: "center", marginBottom: "0.5rem" }}>
-              <strong style={{ flex: "1 1 8rem" }}>
-                {s.name}
-                {isMine && <span className="muted"> (your squad)</span>}
-              </strong>
-              {memberCounts[s.id] !== undefined && (
-                <span className="muted">{memberCounts[s.id]} member{memberCounts[s.id] === 1 ? "" : "s"}</span>
+            <div key={s.id} style={{ marginBottom: "0.9rem" }}>
+              <div className="form-row" style={{ alignItems: "center" }}>
+                <strong style={{ flex: "1 1 8rem" }}>
+                  {s.name}
+                  {isMine && <span className="muted"> (your squad)</span>}
+                </strong>
+                {isMember && !isMine && (
+                  <button className="ghost" disabled={busy} onClick={() => join(s.id)}>
+                    Join
+                  </button>
+                )}
+                {isAdmin && (
+                  <button className="ghost" disabled={busy} onClick={() => rename(s.id, s.name)}>
+                    Rename
+                  </button>
+                )}
+              </div>
+              {members.length > 0 && (
+                <ul className="squad-tree">
+                  {members.map((name, i) => (
+                    <li key={s.id + name + i}>
+                      {i === members.length - 1 ? "\u2514\u2500 " : "\u251C\u2500 "}
+                      {name}
+                    </li>
+                  ))}
+                </ul>
               )}
-              {!isMine && (
-                <button className="ghost" disabled={busy} onClick={() => join(s.id)}>
-                  Join
-                </button>
-              )}
-              {isAdmin && (
-                <button className="ghost" disabled={busy} onClick={() => rename(s.id, s.name)}>
-                  Rename
-                </button>
+              {members.length === 0 && (
+                <p className="muted small">No members yet.</p>
               )}
             </div>
           );

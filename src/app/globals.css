@@ -542,3 +542,5 @@ main img { max-width: 100%; height: auto; }
 .prog-step.is-now.step-finalized {
   color: #ff4d6d; border-color: #ff4d6d; box-shadow: 0 0 12px rgba(255, 77, 109, 0.35);
 }
+/* Squads: member tree like a directory listing */
+.squad-tree { list-style: none; margin: 0.25rem 0 0; padding-left: 1.35rem; }
