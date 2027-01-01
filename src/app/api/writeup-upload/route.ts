@@ -4,8 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 /**
  * Write-up image upload. The browser posts to this same-origin endpoint
  * (images are also served back same-origin via /api/writeup-file), so the
- * client never talks to the storage endpoint directly. Team admins only,
- * while the event is in its write-ups window.
+ * client never talks to the storage endpoint directly. Any squad member of
+ * the team, while the event is in its write-ups window.
  */
 export async function POST(request: NextRequest) {
   const supabase = createClient();
@@ -20,13 +20,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Missing upload data." }, { status: 400 });
   }
 
-  const { data: isAdmin } = await supabase.rpc("is_team_admin", {
-    p_team: teamId,
-    p_user: user.id,
-  });
-  if (!isAdmin) {
+  // Write-ups are per squad: any squad member of this team can upload.
+  const { data: mySquad } = await supabase
+    .from("squad_members")
+    .select("sub_team_id, squads!inner(team_id)")
+    .eq("user_id", user.id)
+    .eq("squads.team_id", teamId)
+    .maybeSingle();
+  if (!mySquad) {
     return NextResponse.json(
-      { error: "Only team admins can upload write-up images." },
+      { error: "Join a squad in this team to upload write-up images." },
       { status: 403 }
     );
   }
