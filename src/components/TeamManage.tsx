@@ -57,11 +57,18 @@ export default function TeamManage({ team }: { team: Team }) {
       report("error", "Logo must be under 512 KB.");
       return;
     }
-    const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-    const path = `teams/${team.id}/logo.${ext}`;
+    // Downscale to a small WebP thumbnail in the browser: profile images are
+    // displayed at a few rem, so a 256px square is plenty and keeps every
+    // page loading tiny images instead of full-size uploads.
+    const thumb = await makeThumb(file);
+    if (!thumb) {
+      report("error", "Could not process that image.");
+      return;
+    }
+    const path = `teams/${team.id}/logo.webp`;
     const { error: upErr } = await supabase.storage
       .from("team-logos")
-      .upload(path, file, { upsert: true });
+      .upload(path, thumb, { upsert: true });
     if (upErr) { report("error", upErr.message); return; }
     // Remove a previous logo with a different extension.
     if (logoPath && logo_pathDifferent(logoPath, path)) {
@@ -78,6 +85,26 @@ export default function TeamManage({ team }: { team: Team }) {
 
   function logo_pathDifferent(oldPath: string, newPath: string) {
     return oldPath !== newPath;
+  }
+
+  async function makeThumb(file: File): Promise<Blob | null> {
+    try {
+      const bitmap = await createImageBitmap(file);
+      const size = 256;
+      const scale = Math.min(size / bitmap.width, size / bitmap.height, 1);
+      const w = Math.max(1, Math.round(bitmap.width * scale));
+      const h = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext("2d")?.drawImage(bitmap, 0, 0, w, h);
+      bitmap.close();
+      return await new Promise((resolve) =>
+        canvas.toBlob((b) => resolve(b), "image/webp", 0.85)
+      );
+    } catch {
+      return null;
+    }
   }
 
   return (
