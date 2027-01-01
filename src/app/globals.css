@@ -427,9 +427,22 @@ button.ghost:hover { color: var(--accent); border-color: var(--accent); backgrou
 .status-finalized { color: #ff4d6d; }
 
 /* Events archive spacing */
-.events-list { display: flex; flex-direction: column; gap: 1.25rem; margin-top: 1.25rem; }
-.events-list h2 { margin: 0 0 0.5rem; }
+.events-list { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1.75rem; }
+.events-list h2 { margin: 0 0 0.75rem; }
 .event-meta { margin-bottom: 0; }
+.events-list .event-meta { margin-bottom: 0.6rem; }
+
+/* write-ups library filters */
+.writeup-filters {
+  display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: end;
+  margin: 1.5rem 0 0;
+}
+.writeup-filters label {
+  display: flex; flex-direction: column; gap: 0.45rem;
+  font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
+}
+.writeup-filters button { white-space: nowrap; }
+.writeup-filters a { align-self: end; padding-bottom: 0.55rem; }
 
 /* Admin: sidebar pages */
 .admin-layout { display: grid; grid-template-columns: 11rem 1fr; gap: 2rem; align-items: start; }
