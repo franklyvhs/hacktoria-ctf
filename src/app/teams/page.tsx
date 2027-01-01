@@ -44,9 +44,10 @@ export default async function TeamsPage() {
         teams
       </h1>
       <p className="muted">
-        Teams are permanent groups of agents. For each event, up to five
-        team members form a sub-team to play. Create a team, or join one
-        with an invite code.
+        Teams are permanent groups of agents. Inside a team, squads of up to
+        five play and score together, so solo agents compete fairly with big
+        groups, and a large team simply fields several squads. Create a
+        team, or join one with an invite code.
       </p>
 
       <TeamsClient />

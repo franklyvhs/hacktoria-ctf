@@ -157,8 +157,10 @@ export default function Squads({
       <h2>Squads</h2>
       <section className="card">
         <p className="muted small" style={{ marginBottom: "0.9rem" }}>
-          Squads organize your team. Join one to play events and submit answers;
-          joining a new squad moves you out of your old one.
+          Squads are the competitive unit: you score for the squad you are in
+          when you solve, so switching squads never carries points over. Join
+          one to play events and submit answers; joining a new squad moves you
+          out of your old one. Max five members per squad.
         </p>
         {squads.map((s) => {
           const isMine = s.id === mySquadId;
@@ -167,14 +169,21 @@ export default function Squads({
             <div key={s.id} style={{ marginBottom: "0.9rem" }}>
               <div className="form-row" style={{ alignItems: "center" }}>
                 <strong style={{ flex: "1 1 8rem" }}>
-                  {s.name}
+                  {s.name}{" "}
+                  <span className="muted small">
+                    {members.length}/5
+                  </span>
                   {isMine && <span className="muted"> (your squad)</span>}
                 </strong>
-                {isMember && !isMine && (
+                {isMember && !isMine && members.length >= 5 ? (
+                  <button className="ghost" disabled title="Squad is full">
+                    Full
+                  </button>
+                ) : isMember && !isMine ? (
                   <button className="ghost" disabled={busy} onClick={() => join(s.id)}>
                     Join
                   </button>
-                )}
+                ) : null}
                 {isAdmin && (
                   <button className="ghost" disabled={busy} onClick={() => rename(s.id, s.name)}>
                     Rename

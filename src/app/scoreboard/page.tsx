@@ -5,14 +5,16 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Scoreboard — Hacktoria CTF",
-  description: "Every team, every event, every point. The permanent operational record.",
+  description: "Every squad, every event, every point. The permanent operational record.",
 };
 
 // Results from supabase-js without generated DB types are loosely typed;
 // keep them as records to stay strict-mode friendly.
 type Row = Record<string, any>;
 
-type TeamAgg = {
+type SquadAgg = {
+  squadId: string;
+  squadName: string;
   teamId: string;
   teamName: string;
   teamSlug: string;
@@ -20,13 +22,17 @@ type TeamAgg = {
   points: number;
 };
 
+/**
+ * Squads are the competitive unit: each solve counts for the squad the
+ * player was in when they solved it. Teams are the umbrella behind them.
+ */
 export default async function GlobalScoreboard() {
   const supabase = createClient();
 
   const { data: solveRows } = await supabase
     .from("solves")
     .select(
-      "challenge_id, sub_teams!inner(team:teams!inner(id, name, slug, logo_path))"
+      "challenge_id, squads!inner(id, name, team:teams!inner(id, name, slug, logo_path))"
     );
 
   const rows = (solveRows ?? []) as unknown as Row[];
@@ -43,24 +49,29 @@ export default async function GlobalScoreboard() {
     }
   }
 
-  // Aggregate per team across all events.
-  const byTeam = new Map<string, TeamAgg>();
+  // Aggregate per squad across all events.
+  const bySquad = new Map<string, SquadAgg>();
   for (const r of rows) {
-    const team = (Array.isArray(r.sub_teams?.team) ? r.sub_teams.team[0] : r.sub_teams?.team) as Row | undefined;
-    if (!team) continue;
-    const agg = byTeam.get(team.id) ?? {
-      teamId: team.id,
-      teamName: team.name,
-      teamSlug: team.slug,
+    const squad = r.squads as Row | undefined;
+    const team = squad
+      ? ((Array.isArray(squad.team) ? squad.team[0] : squad.team) as Row | undefined)
+      : undefined;
+    if (!squad || !team) continue;
+    const agg = bySquad.get(squad.id) ?? {
+      squadId: String(squad.id),
+      squadName: String(squad.name),
+      teamId: String(team.id),
+      teamName: String(team.name),
+      teamSlug: String(team.slug),
       logoPath: team.logo_path ?? null,
       points: 0,
     };
     agg.points += pointsByChallenge.get(r.challenge_id) ?? 0;
-    byTeam.set(team.id, agg);
+    bySquad.set(squad.id, agg);
   }
 
-  const list = [...byTeam.values()].sort(
-    (a, b) => b.points - a.points || a.teamName.localeCompare(b.teamName)
+  const list = [...bySquad.values()].sort(
+    (a, b) => b.points - a.points || a.squadName.localeCompare(b.squadName)
   );
 
   const logoUrl = (path: string) =>
@@ -80,25 +91,36 @@ export default async function GlobalScoreboard() {
             <thead>
               <tr>
                 <th className="score-pos">Position</th>
-                <th>Team</th>
+                <th>Squad</th>
                 <th className="cell-right">Score</th>
               </tr>
             </thead>
             <tbody>
-              {list.map((t, i) => (
-                <tr key={t.teamId}>
+              {list.map((s, i) => (
+                <tr key={s.squadId}>
                   <td className="muted score-pos">{i + 1}</td>
                   <td>
                     <span className="score-team-id">
-                      {t.logoPath ? (
-                        <img src={logoUrl(t.logoPath)} alt={`${t.teamName} logo`} className="team-logo" />
+                      {s.logoPath ? (
+                        <img
+                          src={logoUrl(s.logoPath)}
+                          alt={`${s.teamName} logo`}
+                          className="team-logo"
+                        />
                       ) : (
-                        <span className="team-avatar">{String(t.teamName).slice(0, 2).toUpperCase()}</span>
+                        <span className="team-avatar">
+                          {String(s.squadName).slice(0, 2).toUpperCase()}
+                        </span>
                       )}
-                      <Link href={`/teams/${t.teamSlug}`}>{t.teamName}</Link>
+                      <span>
+                        <strong>{s.squadName}</strong>{" "}
+                        <span className="muted small">
+                          (<Link href={`/teams/${s.teamSlug}`}>{s.teamName}</Link>)
+                        </span>
+                      </span>
                     </span>
                   </td>
-                  <td className="score-points">{t.points}</td>
+                  <td className="score-points">{s.points}</td>
                 </tr>
               ))}
             </tbody>
@@ -107,7 +129,7 @@ export default async function GlobalScoreboard() {
       ) : (
         <div className="card">
           <p className="muted">
-            Nothing on the record yet. The first teams will appear here as
+            Nothing on the record yet. The first squads will appear here as
             soon as an event goes live.
           </p>
         </div>
