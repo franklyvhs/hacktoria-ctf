@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 export default function TeamsClient() {
@@ -10,9 +11,13 @@ export default function TeamsClient() {
   const [message, setMessage] = useState("");
   const [teamId, setTeamId] = useState<string | null>(null);
   const [teamSlug, setTeamSlug] = useState<string | null>(null);
+  const [checkedAuth, setCheckedAuth] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
 
   const loadTeam = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
+    setUserId(user?.id ?? null);
+    setCheckedAuth(true);
     if (!user) return;
     const { data } = await supabase
       .from("team_members")
@@ -47,14 +52,20 @@ export default function TeamsClient() {
 
   return (
     <div className="card" style={{ maxWidth: "30rem", margin: "2rem auto" }}>
+      <p className="kicker">// ROSTER</p>
       <h1>Teams</h1>
-      {teamId ? (
+      {checkedAuth && !userId ? (
+        <p className="muted">
+          You need to be logged in first.{" "}
+          <Link href="/login">Get your login link</Link>.
+        </p>
+      ) : teamId ? (
         <p className="success">
           You are on a team.{" "}
           {teamSlug && (
             <>
               View and manage it on the{" "}
-              <a href={`/teams/${teamSlug}`}>team page</a>.
+              <Link href={`/teams/${teamSlug}`}>team page</Link>.
             </>
           )}
         </p>
