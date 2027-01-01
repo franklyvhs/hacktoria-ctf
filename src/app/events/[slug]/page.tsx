@@ -39,6 +39,13 @@ export default async function EventPage({ params }: { params: { slug: string } }
         {formatRange(event.starts_at, event.ends_at)} &middot; <EventStatus status={event.status} />
       </p>
       <EventFlow status={event.status} />
+      {event.image_path && (
+        <img
+          className="event-image"
+          src={supabase.storage.from("event-images").getPublicUrl(event.image_path).data.publicUrl}
+          alt={event.name}
+        />
+      )}
       {event.briefing && event.status !== "draft" && (
         <>
           <h2>Briefing</h2>
