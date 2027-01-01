@@ -391,3 +391,11 @@ button.ghost:hover { color: var(--accent); border-color: var(--accent); backgrou
   table.scoreboard { font-size: 0.85rem; }
   table.scoreboard th, table.scoreboard td { padding: 0.4rem 0.5rem; }
 }
+/* ---------- homepage: current/upcoming event line ---------- */
+.hero-event { margin: -1rem auto 2.25rem; font-size: 1rem; }
+.hero-event a { font-weight: 700; }
+.hero-event-live {
+  color: var(--accent-hover); text-transform: uppercase;
+  letter-spacing: 0.12em; font-size: 0.75rem; font-weight: 700;
+  border: 1px solid var(--accent-hover); padding: 0.1rem 0.45rem;
+}
