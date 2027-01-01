@@ -94,7 +94,7 @@ export default function TeamsClient() {
             </div>
           </section>
         </>
-      )
+      )}
       {message && <p className="error">{message}</p>}
     </div>
   );
