@@ -690,6 +690,11 @@ details.event-stats[open] > summary { margin-bottom: 0.75rem; }
 
 /* ---------- mobile polish ---------- */
 @media (max-width: 720px) {
+  /* backdrop-filter makes the header the containing block for fixed
+     descendants, which shrinks the full-screen menu to a header-sized
+     strip. The blur is sacrificed on mobile only; the header stays
+     nearly opaque via its rgba background. */
+  .site-header { backdrop-filter: none; }
   .hero-event {
     font-size: 0.85rem;
     margin: -0.5rem auto 1.75rem;
