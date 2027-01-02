@@ -60,9 +60,9 @@ export default async function EventPage({ params }: { params: { slug: string } }
       {event.briefing && (event.status !== "draft" || isSuperAdmin) && (
         <>
           <h2>Briefing</h2>
-          <section className="card">
-            <Markdown text={event.briefing} />
-          </section>
+          {/* Markdown renders its own .card per heading-group; no outer card,
+              otherwise briefings show a box inside a box. */}
+          <Markdown text={event.briefing} />
         </>
       )}
       {event.status === "draft" && !isSuperAdmin ? (
