@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import EventStatus from "@/components/EventStatus";
-import { formatRange } from "@/lib/format";
+import LocalTime from "@/components/LocalTime";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +38,9 @@ export default async function EventsArchive() {
                 <Link href={`/events/${e.slug}`}>{e.name}</Link>
               </h2>
               <p className="muted event-meta">
-                {formatRange(e.starts_at, e.ends_at)} &middot; <EventStatus status={e.status} />
+                {/* Renders in the visitor's local timezone; UTC on the server. */}
+                <LocalTime startsAt={e.starts_at} endsAt={e.ends_at} /> &middot;{" "}
+                <EventStatus status={e.status} />
               </p>
             </div>
           </div>

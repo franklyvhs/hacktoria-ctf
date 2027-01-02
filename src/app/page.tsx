@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { contentFor } from "@/lib/content";
-import { formatDayTime } from "@/lib/format";
+import LocalTime from "@/components/LocalTime";
 import HeroActions from "@/components/HeroActions";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +51,8 @@ export default async function Home() {
     eventLines.push(
       <p key="upcoming" className="hero-event hero-event-upcoming">
         <span className="status-dot" aria-hidden="true" />
-        Upcoming Event, {formatDayTime(ev.starts_at)}:{" "}
+        {/* Renders in the visitor's local timezone; UTC on the server. */}
+        Upcoming Event, <LocalTime startsAt={ev.starts_at} />:{" "}
         <Link href={`/events/${ev.slug}`}>{ev.name}</Link>
       </p>
     );

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import EventLive from "@/components/EventLive";
 import EventStatus from "@/components/EventStatus";
-import { formatRange } from "@/lib/format";
 import EventFlow from "@/components/EventFlow";
+import LocalTime from "@/components/LocalTime";
 import Markdown from "@/components/Markdown";
 
 export default async function EventPage({ params }: { params: { slug: string } }) {
@@ -47,7 +47,9 @@ export default async function EventPage({ params }: { params: { slug: string } }
         {event.name}
       </h1>
       <p className="muted event-meta">
-        {formatRange(event.starts_at, event.ends_at)} &middot; <EventStatus status={event.status} />
+        {/* Renders in the visitor's local timezone; UTC on the server. */}
+        <LocalTime startsAt={event.starts_at} endsAt={event.ends_at} /> &middot;{" "}
+        <EventStatus status={event.status} />
       </p>
       <EventFlow status={event.status} />
       {event.image_path && (
