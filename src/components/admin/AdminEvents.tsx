@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { adminCall } from "@/lib/adminApi";
 import EventStatus from "@/components/EventStatus";
 import WriteupsTable, { type WriteUpRow } from "@/components/admin/WriteupsTable";
+import WriteupEditor from "@/components/WriteupEditor";
 
 type EventRow = {
   id: string;
@@ -377,11 +378,13 @@ export default function AdminEvents() {
             onChange={(e) => setEventForm({ ...eventForm, name: e.target.value })}
           />
         </div>
-        <textarea
-          placeholder="Briefing (shown on the event page)"
-          rows={6}
+        <WriteupEditor
           value={eventForm.briefing}
-          onChange={(e) => setEventForm({ ...eventForm, briefing: e.target.value })}
+          onChange={(v) => setEventForm({ ...eventForm, briefing: v })}
+          rows={6}
+          uploadEndpoint="/api/admin-image-upload"
+          imageMode="url"
+          placeholder="Briefing (shown on the event page). Markdown: ## headings, **bold**, lists, [links](https://) and images."
         />
         <div className="form-row">
           <label className="muted">

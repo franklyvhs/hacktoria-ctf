@@ -7,25 +7,36 @@ import { downscaleImage } from "@/lib/images";
 const MAX_IMAGES = 10;
 
 /**
- * Markdown editor for player write-ups: formatting toolbar, preview toggle
- * and inline image uploads. Images are downscaled to 1200px WebP client-side
- * and posted to /api/writeup-upload, which stores them in the private
- * writeups bucket; the markdown references them through /api/writeup-file
- * so the URLs never expire.
+ * Markdown editor with formatting toolbar, preview toggle and inline image
+ * uploads. Default mode is player write-ups: images are downscaled to 1200px
+ * WebP client-side and posted to /api/writeup-upload, which stores them in
+ * the private writeups bucket; the markdown references them through
+ * /api/writeup-file so the URLs never expire.
+ * With uploadEndpoint + imageMode="url" it works for any admin markdown field
+ * (e.g. event briefings): the endpoint returns a public URL that is inserted
+ * directly.
  */
 export default function WriteupEditor({
   value,
   onChange,
-  eventId,
-  teamId,
+  eventId = "",
+  teamId = "",
   rows = 8,
+  uploadEndpoint = "/api/writeup-upload",
+  imageMode = "path",
+  placeholder = "How did you solve it? Markdown is supported: ## headings, **bold**, lists, links and images.",
 }: {
   value: string;
   onChange: (v: string) => void;
   /** Event the write-up belongs to (storage folder {event_id}/{team_id}) */
-  eventId: string;
-  teamId: string;
+  eventId?: string;
+  teamId?: string;
   rows?: number;
+  /** Endpoint that accepts the multipart upload */
+  uploadEndpoint?: string;
+  /** "path": response { path } served via /api/writeup-file; "url": response { url } */
+  imageMode?: "path" | "url";
+  placeholder?: string;
 }) {
   const [preview, setPreview] = useState(false);
   const [imgBusy, setImgBusy] = useState(false);
@@ -77,21 +88,27 @@ export default function WriteupEditor({
       const base = file.name.replace(/\.[^.]+$/, "").replace(/[^\w.\-]+/g, "_");
       const name = Date.now() + "-" + (base || "image") + ".webp";
       const form = new FormData();
-      form.set("event_id", eventId);
-      form.set("team_id", teamId);
+      if (imageMode === "path") {
+        form.set("event_id", eventId);
+        form.set("team_id", teamId);
+      }
       form.set("file", new File([blob], name, { type: "image/webp" }));
-      const res = await fetch("/api/writeup-upload", { method: "POST", body: form });
-      let data: { path?: string; error?: string } = {};
+      const res = await fetch(uploadEndpoint, { method: "POST", body: form });
+      let data: { path?: string; url?: string; error?: string } = {};
       try {
         data = await res.json();
       } catch {
         data = {};
       }
-      if (!res.ok || !data.path) {
+      if (!res.ok || (!data.path && !data.url)) {
         setEditorMsg(data.error ?? "Image upload failed.");
         return;
       }
-      wrapSelection("\n![image](/api/writeup-file/" + data.path + ")\n");
+      if (imageMode === "url" && data.url) {
+        wrapSelection("\n![image](" + data.url + ")\n");
+      } else if (data.path) {
+        wrapSelection("\n![image](/api/writeup-file/" + data.path + ")\n");
+      }
     } catch {
       setEditorMsg("Image upload failed.");
     } finally {
@@ -153,7 +170,7 @@ export default function WriteupEditor({
         <textarea
           ref={ref}
           rows={rows}
-          placeholder="How did you solve it? Markdown is supported: ## headings, **bold**, lists, links and images."
+          placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />

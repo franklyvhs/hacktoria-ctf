@@ -5,6 +5,7 @@ import EventLive from "@/components/EventLive";
 import EventStatus from "@/components/EventStatus";
 import { formatRange } from "@/lib/format";
 import EventFlow from "@/components/EventFlow";
+import Markdown from "@/components/Markdown";
 
 export default async function EventPage({ params }: { params: { slug: string } }) {
   const supabase = createClient();
@@ -60,7 +61,7 @@ export default async function EventPage({ params }: { params: { slug: string } }
         <>
           <h2>Briefing</h2>
           <section className="card">
-            <p style={{ whiteSpace: "pre-wrap" }}>{event.briefing}</p>
+            <Markdown text={event.briefing} />
           </section>
         </>
       )}
