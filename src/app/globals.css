@@ -624,25 +624,27 @@ details.event-stats[open] > summary { margin-bottom: 0.75rem; }
 @media (max-width: 720px) {
   /* logo left, hamburger right; dropdown hangs under the sticky header */
   .header-inner { flex-direction: row; align-items: center; gap: 1rem; }
-  .nav-toggle { display: inline-flex; }
+  .nav-toggle { display: inline-flex; position: relative; z-index: 15; }
   nav.site-nav {
     display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
+    position: fixed;
+    inset: 0;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
     flex-wrap: nowrap;
     gap: 0;
-    background: rgba(0, 0, 0, 0.96);
-    border-bottom: 1px solid var(--border);
-    padding: 0.25rem 1rem 1rem;
-    z-index: 20;
+    background: rgba(0, 0, 0, 0.98);
+    padding: 4.75rem 1.25rem 1.5rem;
+    z-index: 5;
+    overflow-y: auto;
   }
   nav.site-nav.open { display: flex; }
-  nav.site-nav > a { padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+  nav.site-nav > a {
+    padding: 0.85rem 0.25rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.05rem;
+  }
   nav.site-nav > a:hover { background: transparent; }
   nav.site-nav .nav-btn,
   nav.site-nav .nav-btn-ghost {
@@ -684,4 +686,17 @@ details.event-stats[open] > summary { margin-bottom: 0.75rem; }
     justify-content: center;
     align-items: center;
   }
+}
+
+/* ---------- mobile polish ---------- */
+@media (max-width: 720px) {
+  .hero-event {
+    font-size: 0.85rem;
+    margin: -0.5rem auto 1.75rem;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .hero-event-live { letter-spacing: 0.05em; padding: 0.35rem 0.5rem; }
+  nav.site-nav .nav-btn,
+  nav.site-nav .nav-btn-ghost { margin-top: 1rem; }
 }
