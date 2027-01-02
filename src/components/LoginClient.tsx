@@ -13,10 +13,13 @@ export default function LoginClient() {
   const supabase = createClient();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
   async function handle(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return; // double-tap guard: one link per click
+    setBusy(true);
     setMessage("");
     const { error } = await supabase.auth.signInWithOtp({
       email,
@@ -24,7 +27,7 @@ export default function LoginClient() {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     });
-    if (error) { setMessage(error.message); return; }
+    if (error) { setMessage(error.message); setBusy(false); return; }
     setSent(true);
   }
 
@@ -71,7 +74,9 @@ export default function LoginClient() {
                   required
                   onChange={(e) => setEmail(e.target.value)}
                 />
-                <button type="submit">Send me a link</button>
+                <button type="submit" disabled={busy}>
+                  {busy ? "Sending..." : "Send me a link"}
+                </button>
               </div>
             </form>
           </>
